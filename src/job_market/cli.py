@@ -1,0 +1,106 @@
+"""Interface en ligne de commande : `uv run jm --help`."""
+
+import logging
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
+import typer
+
+from job_market.config import Settings, get_settings
+from job_market.ingest import run_ingestion
+from job_market.sources.adzuna import AdzunaSource
+from job_market.sources.base import JobSource
+from job_market.storage import BronzeStore
+
+app = typer.Typer(help="Observatoire du marché de l'emploi IA & Data.", no_args_is_help=True)
+
+
+def build_sources(settings: Settings) -> dict[str, JobSource]:
+    """Instancie uniquement les sources dont les clés sont renseignées dans `.env`."""
+    sources: dict[str, JobSource] = {}
+    if settings.adzuna_app_id and settings.adzuna_app_key:
+        sources["adzuna"] = AdzunaSource(
+            settings.adzuna_app_id,
+            settings.adzuna_app_key.get_secret_value(),
+            max_pages=settings.adzuna_max_pages_per_keyword,
+        )
+    return sources
+
+
+@app.callback()
+def _setup(verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False) -> None:
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
+    )
+    # httpx journalise l'URL complète de chaque requête. Or certaines API (Adzuna) passent
+    # la clé dans l'URL : on coupe ces logs pour ne jamais écrire de secret en clair.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
+
+
+@app.command()
+def ingest(
+    source: Annotated[str, typer.Option(help="adzuna ou all")] = "all",
+    days: Annotated[
+        int | None,
+        typer.Option(help="Force une fenêtre des N derniers jours (sinon : reprise incrémentale)"),
+    ] = None,
+) -> None:
+    """Collecte les nouvelles offres et les stocke en bronze."""
+    settings = get_settings()
+    available = build_sources(settings)
+    wanted = list(available) if source == "all" else [source]
+
+    if not available:
+        typer.secho("Aucune clé d'API dans .env : rien à collecter.", fg="yellow")
+        raise typer.Exit(1)
+
+    since = datetime.now(UTC) - timedelta(days=days) if days else None
+    store = BronzeStore(settings.duckdb_path)
+    failed = False
+    try:
+        for name in wanted:
+            if name not in available:
+                typer.secho(f"{name}: clés absentes ou source inconnue, ignorée.", fg="yellow")
+                continue
+            try:
+                result = run_ingestion(available[name], store, settings.keywords, since=since)
+                typer.secho(
+                    f"{name}: {result.n_fetched} reçues, {result.n_inserted} nouvelles",
+                    fg="green",
+                )
+            except Exception as exc:  # une source en panne ne doit pas bloquer les autres
+                failed = True
+                typer.secho(f"{name}: échec ({exc!r})", fg="red")
+    finally:
+        store.close()
+    if failed:
+        raise typer.Exit(1)
+
+
+@app.command()
+def stats() -> None:
+    """Affiche le contenu de la couche bronze et les dernières collectes."""
+    store = BronzeStore(get_settings().duckdb_path)
+    try:
+        typer.echo("Offres en bronze par source :")
+        for src, n_versions, n_offers in store.con.execute(
+            "SELECT source, count(*), count(DISTINCT source_id) FROM bronze.raw_offers "
+            "GROUP BY source ORDER BY source"
+        ).fetchall():
+            typer.echo(f"  {src:<15} {n_offers:>7} offres ({n_versions} versions)")
+
+        typer.echo("\nDernières collectes :")
+        for row in store.con.execute(
+            "SELECT source, status, started_at, n_fetched, n_inserted FROM bronze.ingestion_runs "
+            "ORDER BY started_at DESC LIMIT 10"
+        ).fetchall():
+            src, status, started, fetched, inserted = row
+            typer.echo(f"  {started:%Y-%m-%d %H:%M}  {src:<15} {status:<8} {fetched} / {inserted}")
+    finally:
+        store.close()
+
+
+if __name__ == "__main__":
+    app()
