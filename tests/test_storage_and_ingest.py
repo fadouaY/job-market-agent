@@ -72,3 +72,45 @@ def test_failed_run_is_recorded_and_does_not_move_watermark(store):
     assert status == "failed"
     assert "API en panne" in error
     assert store.last_watermark("fake") is None
+
+
+def hit(source_id: str, keyword: str, adref: str = "tok-1") -> RawOffer:
+    """Un résultat de recherche : la même offre peut revenir pour plusieurs mots-clés."""
+    return RawOffer(
+        source="fake",
+        source_id=source_id,
+        payload={"id": source_id, "title": "Data Engineer", "adref": adref},
+        matched_keyword=keyword,
+        volatile_fields=frozenset({"adref"}),
+    )
+
+
+def count(store: BronzeStore, table: str) -> int:
+    return store.con.execute(f"SELECT count(*) FROM bronze.{table}").fetchone()[0]
+
+
+def test_offer_matched_by_two_keywords_is_stored_once_with_both_keywords(store):
+    # Même offre, deux mots-clés, et un jeton `adref` différent à chaque recherche.
+    added = store.insert_offers([hit("1", "data", "tok-a"), hit("1", "llm", "tok-b")], "run1")
+
+    assert added == 1
+    assert count(store, "raw_offers") == 1
+    keywords = store.con.execute(
+        "SELECT keyword FROM bronze.offer_keyword_matches ORDER BY keyword"
+    ).fetchall()
+    assert keywords == [("data",), ("llm",)]
+
+
+def test_rerun_adds_nothing_even_if_volatile_field_changed(store):
+    store.insert_offers([hit("1", "data", "tok-a")], "run1")
+
+    assert store.insert_offers([hit("1", "data", "tok-z")], "run2") == 0
+    assert count(store, "raw_offers") == 1
+    assert count(store, "offer_keyword_matches") == 1
+
+
+def test_n_fetched_counts_distinct_offers(store):
+    source = FakeSource([hit("1", "data"), hit("1", "llm"), hit("2", "llm")])
+    result = run_ingestion(source, store, ["data", "llm"], until=datetime(2026, 11, 27, tzinfo=UTC))
+    assert result.n_fetched == 2
+    assert result.n_inserted == 2

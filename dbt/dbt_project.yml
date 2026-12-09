@@ -1,0 +1,17 @@
+# Projet dbt : transforme la couche bronze (JSON brut) en couches silver et gold.
+# Lancer depuis la racine du dépôt :  uv run dbt build --project-dir dbt --profiles-dir dbt
+name: job_market
+version: "1.0.0"
+profile: job_market
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  job_market:
+    silver:
+      +schema: silver
+      +materialized: table

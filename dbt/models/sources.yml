@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Données brutes écrites par l'ingestion Python (`jm ingest`). Jamais modifiées."
+    schema: bronze
+    tables:
+      - name: raw_offers
+        description: >
+          Une ligne par version d'offre : le JSON exactement tel que la source l'a renvoyé.
+          Clé : (source, source_id, payload_hash).
+      - name: offer_keyword_matches
+        description: "Quel mot-clé de recherche a trouvé quelle offre (une ligne par couple)."
+      - name: ingestion_runs
+        description: "Journal des collectes (fenêtre, statut, volumes)."

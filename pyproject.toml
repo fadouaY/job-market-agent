@@ -5,6 +5,7 @@ description = "Observatoire du marchÃ© de l'emploi IA & Data : pipeline de donnÃ
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "dbt-duckdb>=1.11.1",
     "duckdb>=1.1",
     "httpx>=0.27",
     "pydantic>=2.8",

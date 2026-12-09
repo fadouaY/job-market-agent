@@ -44,20 +44,22 @@ def run_ingestion(
     store.start_run(run_id, source.name, since, until)
     logger.info("%s: collecte du %s au %s", source.name, since.isoformat(), until.isoformat())
 
-    n_fetched = n_inserted = 0
+    n_inserted = 0
+    seen: set[str] = set()  # une offre trouvée par 3 mots-clés ne compte qu'une fois
     batch = []
     try:
         for offer in source.fetch(since, until, keywords):
             batch.append(offer)
-            n_fetched += 1
+            seen.add(offer.source_id)
             if len(batch) >= BATCH_SIZE:
                 n_inserted += store.insert_offers(batch, run_id)
                 batch.clear()
         n_inserted += store.insert_offers(batch, run_id)
     except Exception as exc:
-        store.finish_run(run_id, "failed", n_fetched, n_inserted, error=repr(exc))
+        store.finish_run(run_id, "failed", len(seen), n_inserted, error=repr(exc))
         raise
 
+    n_fetched = len(seen)
     store.finish_run(run_id, "success", n_fetched, n_inserted)
     logger.info("%s: %d offres reçues, %d nouvelles", source.name, n_fetched, n_inserted)
     return RunResult(run_id, source.name, since, until, n_fetched, n_inserted)

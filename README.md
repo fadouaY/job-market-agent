@@ -18,7 +18,7 @@ Projet 100 % basé sur des outils et API **gratuits** et des sources **légales 
 | Étape | Statut |
 |---|---|
 | 1. Ingestion incrémentale et idempotente (Adzuna) | ✅ |
-| 2. Modélisation bronze / silver / gold avec dbt | ⏳ |
+| 2. Modélisation bronze / silver / gold avec dbt | 🔄 |
 | 3. Orchestration (Dagster) et tests de qualité | ⏳ |
 | 4. Extraction des compétences par LLM | ⏳ |
 | 5. Recherche sémantique (embeddings, pgvector) | ⏳ |
@@ -36,6 +36,7 @@ uv sync                      # crée l'environnement et installe les dépendance
 cp .env.example .env         # puis remplis tes clés d'API
 uv run jm ingest --days 1    # collecte les offres des dernières 24 h
 uv run jm stats              # résumé de ce qui est stocké
+uv run dbt build --project-dir dbt --profiles-dir dbt   # construit silver/gold + tests
 uv run pytest                # tests (aucune clé nécessaire, les API sont simulées)
 ```
 
@@ -52,4 +53,6 @@ uv run pytest                # tests (aucune clé nécessaire, les API sont simu
 - **Une seule source pour l'instant : Adzuna.** L'API « Offres d'emploi » de France Travail
   n'est plus en accès libre (licence requise) ; LinkedIn et Welcome to the Jungle interdisent
   le scraping. Données d'offres : [Adzuna](https://www.adzuna.fr).
+- **Transformations en SQL avec dbt.** Chaque table silver/gold est un `SELECT` versionné, testé
+  (unicité, valeurs nulles, cohérence) et relié aux autres par `ref()`.
 - **Retries avec backoff exponentiel** sur les erreurs temporaires (429, 5xx).

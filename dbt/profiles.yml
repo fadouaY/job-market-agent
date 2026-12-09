@@ -1,0 +1,9 @@
+# Connexion de dbt à l'entrepôt DuckDB. Aucun secret ici : c'est un simple fichier local.
+# Le chemin est relatif au dossier depuis lequel on lance dbt (la racine du dépôt).
+job_market:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'data/warehouse.duckdb') }}"
+      threads: 4

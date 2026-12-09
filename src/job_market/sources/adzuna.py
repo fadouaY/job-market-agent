@@ -22,6 +22,9 @@ from job_market.sources.http import DEFAULT_WAIT, request_with_retry
 
 SEARCH_URL = "https://api.adzuna.com/v1/api/jobs/fr/search/{page}"
 RESULTS_PER_PAGE = 50
+# Jetons de suivi qui changent d'une recherche à l'autre, même si l'offre est identique :
+# `adref` (un JWT) et `redirect_url` (lien de redirection avec un paramètre de session `se=`).
+VOLATILE_FIELDS = frozenset({"adref", "redirect_url"})
 
 
 def _parse_created(value: str) -> datetime:
@@ -78,11 +81,12 @@ class AdzunaSource:
                 return
 
     def fetch(self, since: datetime, until: datetime, keywords: list[str]) -> Iterator[RawOffer]:
-        seen: set[str] = set()
         for keyword in keywords:
             for offer in self._search(keyword, since, until):
-                offer_id = str(offer["id"])
-                if offer_id in seen:
-                    continue
-                seen.add(offer_id)
-                yield RawOffer(source=self.name, source_id=offer_id, payload=offer)
+                yield RawOffer(
+                    source=self.name,
+                    source_id=str(offer["id"]),
+                    payload=offer,
+                    matched_keyword=keyword,
+                    volatile_fields=VOLATILE_FIELDS,
+                )

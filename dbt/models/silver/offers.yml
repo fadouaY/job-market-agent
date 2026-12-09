@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: offers
+    description: >
+      Une ligne par offre d'emploi, dernière version connue, dans un format commun à toutes
+      les sources. Contient encore les offres hors sujet (filtrées à l'étape suivante).
+    columns:
+      - name: offer_key
+        description: "Identifiant unique global : `source:offer_id`."
+        tests: [unique, not_null]
+      - name: source
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["adzuna"]
+      - name: offer_id
+        description: "Identifiant de l'offre chez la source."
+        tests: [not_null]
+      - name: title
+        tests: [not_null]
+      - name: company
+        description: "Nom de l'entreprise ; NULL si la source ne le donne pas."
+      - name: region
+        description: "Région (2e niveau de `location.area`)."
+      - name: department
+        description: "Département (3e niveau de `location.area`)."
+      - name: published_at
+        description: "Date de publication, en UTC."
+        tests: [not_null]
+      - name: contract_type
+        description: "permanent (CDI) ou contract (CDD, mission) ; NULL si inconnu."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["permanent", "contract"]
+      - name: contract_time
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["full_time", "part_time"]
+      - name: salary_min
+        description: "Salaire minimum brut, unité non précisée par la source (heure, jour, mois ou an)."
+      - name: salary_max
+      - name: category
+        description: "Catégorie Adzuna ; NULL quand Adzuna indique « Unknown »."
+      - name: description
+        description: "Extrait de l'annonce : Adzuna le tronque à 500 caractères."
+      - name: url
+        description: "Lien vers l'annonce sur Adzuna (à afficher pour respecter l'attribution)."
+      - name: matched_keywords
+        description: "Mots-clés de recherche qui ont trouvé l'offre ; liste vide si inconnue."
+      - name: n_versions
+        description: "Nombre de versions de l'offre conservées en bronze."

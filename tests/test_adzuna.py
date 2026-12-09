@@ -48,6 +48,8 @@ def test_filters_window_and_stops_when_older_than_since():
     assert params["what_phrase"] == "machine learning"
     assert params["max_days_old"] == "2"
     assert params["sort_by"] == "date"
+    assert {o.matched_keyword for o in result} == {"machine learning"}
+    assert {"adref", "redirect_url"} <= result[0].volatile_fields
 
 
 def test_respects_max_pages():
@@ -60,3 +62,17 @@ def test_respects_max_pages():
         source = AdzunaSource("id", "key", max_pages=2, http=httpx.Client(), retry_wait=wait_none())
         list(source.fetch(now - timedelta(days=1), now, ["data"]))
     assert route.call_count == 2
+
+
+def test_same_offer_is_returned_once_per_matching_keyword():
+    now = datetime.now(UTC)
+    page = [offer(1, now - timedelta(minutes=5))]
+    with respx.mock:
+        respx.get(url__regex=re.compile(r".*/jobs/fr/search/\d+")).respond(
+            200, json={"results": page, "count": 1}
+        )
+        source = AdzunaSource("id", "key", http=httpx.Client(), retry_wait=wait_none())
+        result = list(source.fetch(now - timedelta(days=1), now, ["data", "llm"]))
+
+    # Plus de déduplication dans le connecteur : c'est le stockage qui s'en charge.
+    assert [(o.source_id, o.matched_keyword) for o in result] == [("1", "data"), ("1", "llm")]

@@ -18,6 +18,11 @@ class RawOffer(BaseModel):
     source: str
     source_id: str
     payload: dict[str, Any]
+    # Mot-clé de recherche qui a renvoyé ce résultat (None si la source n'en utilise pas).
+    matched_keyword: str | None = None
+    # Champs qui changent à chaque requête sans que l'offre change (jetons de suivi...).
+    # Ils restent stockés dans `payload`, mais sont ignorés pour détecter une nouvelle version.
+    volatile_fields: frozenset[str] = frozenset()
 
 
 class JobSource(Protocol):
@@ -26,7 +31,8 @@ class JobSource(Protocol):
     def fetch(self, since: datetime, until: datetime, keywords: list[str]) -> Iterator[RawOffer]:
         """Renvoie les offres publiées entre `since` et `until` qui matchent un des mots-clés.
 
-        Une même offre peut matcher plusieurs mots-clés : l'implémentation doit la
-        dédupliquer au sein d'un même appel.
+        Une même offre peut matcher plusieurs mots-clés : l'implémentation renvoie un
+        `RawOffer` par couple (offre, mot-clé), avec `matched_keyword` renseigné. C'est le
+        stockage qui déduplique les offres et garde la trace de chaque mot-clé.
         """
         ...
