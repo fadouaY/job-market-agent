@@ -65,6 +65,9 @@ requête à l'autre, même si l'offre ne change pas. Inclus dans le hash, il fer
   testées plus tard, en mesurant à la fois le bruit et les offres uniques perdues.
 
 ### 1.4 — Collecte complète malgré le plafond de pages
+**Mise à jour du 2026-12-12 :** « intelligence artificielle » a rempli ses 5 pages avec environ 3 h
+d'offres. Une collecte quotidienne ne suffit pas pour ce mot-clé. À traiter avant Dagster (étape 3).
+
 Adzuna renvoie au plus 50 offres par page, et on limite à 5 pages par mot-clé pour préserver le quota
 gratuit. Six mots-clés sur sept atteignent ce plafond de 250 : les offres plus anciennes de la
 fenêtre ne sont pas collectées. Une collecte quotidienne reste sous le plafond pour la plupart des
@@ -85,8 +88,10 @@ mots-clés, sauf « intelligence artificielle » (~250 offres en un seul jour).
 | 2.3 | ✅ | Filtrer les offres hors sujet (`is_relevant`) |
 | 2.4 | ✅ | Normaliser les métiers (`role_family`) |
 | 2.4b | ⏳ | Améliorer l'exactitude du métier (88 % → 95 %) |
-| 2.5 | ⏳ | Tests de qualité dbt |
-| 2.6 | ⏳ | Premières tables gold (volumes, salaires) |
+| 2.5 | ✅ | Tests de qualité dbt |
+| 2.6 | ✅ | Premières tables gold (volumes, salaires) |
+| 2.7 | ⏳ | Repérer les annonces republiées |
+| 2.8 | ⏳ | Repérer les stages dont le titre ne dit pas « stage » |
 
 ### 2.1 — Installer et configurer dbt
 - **Entrée :** `data/warehouse.duckdb`.
@@ -133,6 +138,22 @@ mots-clés, sauf « intelligence artificielle » (~250 offres en un seul jour).
 - **Entrée :** `silver.offers`.
 - **Sortie :** `gold.offers_by_role_month` (volumes) et `gold.salary_by_role` (salaires).
 - **Terminé quand :** les chiffres correspondent à une requête faite à la main sur silver.
+- **Réalisé (2026-12-12) :** l'unité des salaires est déduite de l'ordre de grandeur dans
+  `silver.offer_salaries`. Salaires annuels et tarifs journaliers restent séparés. Chiffres
+  recalculés en Python : aucun écart.
+- **Limite :** les volumes sont ceux des offres collectées. Pas de comparaison entre mois tant que
+  la collecte a des trous (`n_days_covered`).
+
+### 2.7 — Repérer les annonces republiées
+- **Entrée :** `silver.offers`. Environ 130 offres data/IA partagent titre, entreprise et région
+  avec une autre.
+- **Sortie :** un indicateur de doublon probable, sans supprimer d'offre.
+- **Terminé quand :** un échantillon relu à la main distingue republications et vrais postes.
+
+### 2.8 — Repérer les stages dont le titre ne dit pas « stage »
+- **Entrée :** offres à salaire très bas, ex. « IA Générative & TAL… » à 15 000 €/an.
+- **Sortie :** `is_internship` complété par la description (règles, ou LLM à l'étape 4).
+- **Terminé quand :** ces offres ne comptent plus dans `gold.salary_by_role`.
 
 ---
 

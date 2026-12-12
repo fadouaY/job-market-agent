@@ -15,6 +15,9 @@ models:
     silver:
       +schema: silver
       +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table
     eval:
       +schema: eval
       +materialized: view

@@ -18,7 +18,7 @@ Projet 100 % basé sur des outils et API **gratuits** et des sources **légales 
 | Étape | Statut |
 |---|---|
 | 1. Ingestion incrémentale et idempotente (Adzuna) | ✅ |
-| 2. Modélisation bronze / silver / gold avec dbt | 🔄 |
+| 2. Modélisation bronze / silver / gold avec dbt | ✅ |
 | 3. Orchestration (Dagster) et tests de qualité | ⏳ |
 | 4. Extraction des compétences par LLM | ⏳ |
 | 5. Recherche sémantique (embeddings, pgvector) | ⏳ |

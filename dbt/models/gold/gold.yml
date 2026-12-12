@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: salary_by_role
+    description: >
+      Rémunération par métier data/IA, hors stages et alternances. L'unité des salaires est
+      estimée (voir silver.offer_salaries).
+    columns:
+      - name: role_family
+        tests: [not_null]
+      - name: pay_type
+        description: "annual_salary (€ par an) ou daily_rate (€ par jour, surtout freelance)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["annual_salary", "daily_rate"]
+      - name: n_offers
+        description: "Nombre d'offres derrière la statistique : à citer avec la médiane."
+      - name: median
+        description: "Médiane, en € par an ou par jour selon pay_type."
+      - name: is_small_sample
+        description: "Vrai sous 20 offres : chiffre fragile."
+
+  - name: offers_by_role_month
+    description: "Offres data/IA collectées, par métier et par mois de publication."
+    columns:
+      - name: role_family
+        tests: [not_null]
+      - name: month
+        description: "Premier jour du mois de publication."
+        tests: [not_null]
+      - name: n_jobs
+        description: "Offres hors stages et alternances."
+      - name: n_days_covered
+        description: "Jours du mois avec au moins une offre data/IA collectée, tous métiers confondus."

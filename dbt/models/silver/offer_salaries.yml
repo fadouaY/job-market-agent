@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: offer_salaries
+    description: >
+      Une ligne par offre avec salaire. Adzuna ne donne pas l'unité : elle est déduite de
+      l'ordre de grandeur. C'est une estimation, pas une donnée de la source.
+    columns:
+      - name: offer_key
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('offers')
+                field: offer_key
+      - name: salary_unit
+        description: "Unité devinée ; 'unknown' = montant douteux, exclu des statistiques."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["hour", "day", "month", "year", "unknown"]
+      - name: annual_salary
+        description: "Milieu de la fourchette, ramené à l'année (€). NULL si jour ou inconnu."
+      - name: daily_rate
+        description: "Milieu de la fourchette en €/jour. NULL si l'unité n'est pas le jour."
+
+unit_tests:
+  - name: salary_unit_is_inferred_from_magnitude
+    description: "Cas réels ou limites, calculés sur des données fictives."
+    model: offer_salaries
+    given:
+      - input: ref('offers')
+        rows:
+          - {offer_key: "horaire", salary_min: 15, salary_max: 18}
+          - {offer_key: "sous_smic", salary_min: 4, salary_max: 4}
+          - {offer_key: "freelance", salary_min: 400, salary_max: 500}
+          - {offer_key: "stage", salary_min: 800, salary_max: 1000}
+          - {offer_key: "mensuel", salary_min: 3000, salary_max: 4000}
+          - {offer_key: "annuel", salary_min: 45000, salary_max: 55000}
+          - {offer_key: "incoherent", salary_min: 5000, salary_max: 50000}
+          - {offer_key: "sans_salaire", salary_min: null, salary_max: null}
+      - input: ref('offer_roles')
+        rows:
+          - {offer_key: "horaire", is_internship: false, is_apprenticeship: false}
+          - {offer_key: "sous_smic", is_internship: false, is_apprenticeship: false}
+          - {offer_key: "freelance", is_internship: false, is_apprenticeship: false}
+          - {offer_key: "stage", is_internship: true, is_apprenticeship: false}
+          - {offer_key: "mensuel", is_internship: false, is_apprenticeship: false}
+          - {offer_key: "annuel", is_internship: false, is_apprenticeship: false}
+          - {offer_key: "incoherent", is_internship: false, is_apprenticeship: false}
+          - {offer_key: "sans_salaire", is_internship: false, is_apprenticeship: false}
+    expect:
+      rows:
+        - {offer_key: "horaire", salary_unit: "hour", annual_salary: 26515.5, daily_rate: null}
+        - {offer_key: "sous_smic", salary_unit: "unknown", annual_salary: null, daily_rate: null}
+        - {offer_key: "freelance", salary_unit: "day", annual_salary: null, daily_rate: 450}
+        - {offer_key: "stage", salary_unit: "month", annual_salary: 10800, daily_rate: null}
+        - {offer_key: "mensuel", salary_unit: "month", annual_salary: 42000, daily_rate: null}
+        - {offer_key: "annuel", salary_unit: "year", annual_salary: 50000, daily_rate: null}
+        - {offer_key: "incoherent", salary_unit: "unknown", annual_salary: null, daily_rate: null}
