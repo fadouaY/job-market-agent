@@ -1,0 +1,17 @@
+version: 2
+
+seeds:
+  - name: relevance_labels
+    description: >
+      150 offres tirées au hasard (ordre de hash(offer_key || 'echantillon-v1')) et annotées
+      à la main d'après le titre : la « vérité terrain » pour mesurer le filtre. Annotées en
+      lisant les titres, sans appliquer les règles. La colonne `note` signale les cas ambigus.
+    columns:
+      - name: offer_key
+        tests: [unique, not_null]
+      - name: expected_role
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["AI Engineer", "ML Engineer", "Data Engineer", "Data Scientist",
+                         "Data Analyst", "Autre data/IA", "Hors sujet"]

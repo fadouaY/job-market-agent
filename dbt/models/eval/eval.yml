@@ -1,0 +1,7 @@
+version: 2
+
+models:
+  - name: role_classification_errors
+    description: "Prédiction des règles vs annotation manuelle, offre par offre."
+  - name: role_classification_metrics
+    description: "Précision, rappel et exactitude du métier, sur l'échantillon annoté."

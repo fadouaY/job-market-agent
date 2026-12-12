@@ -1,0 +1,13 @@
+version: 2
+
+seeds:
+  - name: role_rules
+    description: >
+      Règles de classification des titres d'offres. Le titre est mis en minuscules et sans
+      accents, puis comparé aux motifs (regex) par priorité croissante : la première règle
+      qui correspond décide. Ajouter une règle = ajouter une ligne.
+    columns:
+      - name: priority
+        tests: [unique, not_null]
+      - name: pattern
+        tests: [not_null]

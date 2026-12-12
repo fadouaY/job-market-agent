@@ -1,0 +1,14 @@
+priority,role_family,pattern,comment
+10,Hors sujet,data ?cent(er|re),Datacenter : infrastructure réseau/électrique
+11,Hors sujet,saisie,Saisie de données : poste administratif
+12,Hors sujet,data protection officer|\bdpo\b|protection des donnees,DPO : poste juridique / conformité
+13,Hors sujet,analyste (financ|credit|risque|comptab|paie|tresorerie),Analyste métier finance
+20,ML Engineer,machine learning engineer|\bml engineer|ingenieur (en )?machine learning|mlops|\bml ?ops\b,Nom de poste explicite
+30,Data Scientist,data ?scien|scientifique des donnees,Nom de poste explicite
+35,Data Analyst,data analy|analyste (de |des )?(donnees|data),Nom de poste explicite
+40,Data Engineer,data engineer|ingenieure? (de |des |en )?(data|donnees|big data)|analytics engineer|big data|dataops|\betl\b|tech lead data,Nom de poste explicite
+50,ML Engineer,machine learning|\bml\b|deep learning|computer vision|vision par ordinateur|\bnlp\b,Sujet ML sans nom de poste data explicite
+55,AI Engineer,(ingenieur|engineer|developpeur|developer|\bdev\b).*\b(ia|ai|llm|genai|intelligence artificielle)\b|\b(ia|ai|llm|genai)\b.*(engineer|ingenieur|developpeur|developer),Ingénieur ou développeur IA
+56,AI Engineer,\bllm\b|\brag\b|ia generative|genai|prompt engineer|agents? ia,Technos IA générative
+60,Data Analyst,power ?bi|business intelligence|\bbi\b|qlik|tableau software,Business intelligence
+70,Autre data/IA,\bdata\b|\bdonnees\b|\bia\b|\bai\b|intelligence artificielle,"Data ou IA sans métier précis (chef de projet, architecte, consultant...)"

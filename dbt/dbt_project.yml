@@ -15,3 +15,22 @@ models:
     silver:
       +schema: silver
       +materialized: table
+    eval:
+      +schema: eval
+      +materialized: view
+
+# Seeds : petits CSV versionnés dans Git, chargés comme tables par `dbt seed` / `dbt build`.
+seeds:
+  job_market:
+    +schema: seeds
+    role_rules:
+      +column_types:
+        priority: integer
+        role_family: varchar
+        pattern: varchar
+        comment: varchar
+    relevance_labels:
+      +column_types:
+        offer_key: varchar
+        title: varchar
+        expected_role: varchar

@@ -82,8 +82,9 @@ mots-clés, sauf « intelligence artificielle » (~250 offres en un seul jour).
 |---|---|---|
 | 2.1 | ✅ | Installer et configurer dbt-duckdb |
 | 2.2 | ✅ | `silver.offers` : une ligne propre par offre |
-| 2.3 | ⏳ | Filtrer les offres hors sujet (`is_relevant`) |
-| 2.4 | ⏳ | Normaliser les métiers (`role_family`) |
+| 2.3 | ✅ | Filtrer les offres hors sujet (`is_relevant`) |
+| 2.4 | ✅ | Normaliser les métiers (`role_family`) |
+| 2.4b | ⏳ | Améliorer l'exactitude du métier (88 % → 95 %) |
 | 2.5 | ⏳ | Tests de qualité dbt |
 | 2.6 | ⏳ | Premières tables gold (volumes, salaires) |
 
@@ -104,12 +105,24 @@ mots-clés, sauf « intelligence artificielle » (~250 offres en un seul jour).
 - **Sortie :** colonne `is_relevant` calculée par règles sur le titre (environ 58 % de bruit mesuré
   le 2026-12-09, dont 199 offres d'un seul annonceur).
 - **Terminé quand :** un échantillon vérifié à la main donne moins de 5 % d'erreurs.
+- **Réalisé (2026-12-09) :** `silver.offer_roles`, règles dans la seed `role_rules.csv`, stages et
+  alternances signalés (`is_internship`, `is_apprenticeship`) mais gardés. Mesure sur 150 offres
+  annotées (`relevance_labels.csv`) : **précision 98,9 %, rappel 97,9 %**. Un test dbt échoue si
+  l'une passe sous 95 %. Les annotations sont à relire par Fadoua.
 
 ### 2.4 — Normaliser les métiers
 - **Entrée :** titres bruts (« Data Engineer H/F », « Ingénieur Data Senior »…).
 - **Sortie :** colonne `role_family` : Data Engineer, Data Scientist, ML Engineer, AI Engineer,
   Data Analyst, Autre data/IA.
 - **Terminé quand :** chaque offre pertinente a une famille, règles documentées.
+- **Réalisé :** exactitude du métier 88,5 % sur l'échantillon (erreurs surtout sur les architectes,
+  « Data Ops », « Data Ingénieur / BI » et les titres hybrides).
+
+### 2.4b — Améliorer l'exactitude du métier
+- **Entrée :** les 9 erreurs de métier de `eval.role_classification_errors`.
+- **Sortie :** règles corrigées (ex. famille dédiée aux architectes, « data ops », « data ingénieur »).
+- **Terminé quand :** exactitude ≥ 95 %, vérifiée sur un **second échantillon neuf** (les règles
+  corrigées en regardant le premier échantillon y seraient sur-ajustées).
 
 ### 2.5 — Tests de qualité dbt
 - **Entrée :** tables silver.

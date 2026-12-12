@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: offer_roles
+    description: >
+      Classification de chaque offre par famille de métier, à partir de règles sur le titre
+      (seed `role_rules`). Les stages et alternances restent pertinents : ils sont seulement
+      signalés, pour pouvoir les afficher à part ou les exclure des statistiques de salaire.
+    columns:
+      - name: offer_key
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('offers')
+                field: offer_key
+      - name: role_family
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - AI Engineer
+                  - ML Engineer
+                  - Data Engineer
+                  - Data Scientist
+                  - Data Analyst
+                  - Autre data/IA
+                  - Hors sujet
+      - name: is_relevant
+        description: "Vrai si l'offre relève de la data ou de l'IA (toute famille sauf « Hors sujet »)."
+      - name: matched_rule
+        description: "Motif (regex) de la règle qui a décidé ; NULL si aucune règle n'a correspondu."
+      - name: is_internship
+        description: "Stage (stage, stagiaire, intern, fin d'études)."
+      - name: is_apprenticeship
+        description: "Alternance ou apprentissage."
