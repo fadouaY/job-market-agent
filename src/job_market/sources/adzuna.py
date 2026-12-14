@@ -6,7 +6,9 @@ Points à connaître sur cette API :
 - Authentification par `app_id` + `app_key` passés en paramètres de requête.
 - Pas de filtre « date de fin » : seulement `max_days_old`. On trie donc par date
   décroissante et on filtre la fenêtre côté client, en s'arrêtant dès qu'on passe sous `since`.
-- Le quota gratuit est limité : `max_pages` borne le nombre d'appels par mot-clé.
+- Le quota gratuit est limité : `max_pages` borne le nombre d'appels par mot-clé. Si cette
+  limite est atteinte avant `since`, on lève `WindowTruncated` au lieu de perdre des offres
+  en silence.
 """
 
 import math
@@ -17,7 +19,7 @@ from typing import Any
 import httpx
 from tenacity.wait import wait_base
 
-from job_market.sources.base import RawOffer
+from job_market.sources.base import RawOffer, WindowTruncated
 from job_market.sources.http import DEFAULT_WAIT, request_with_retry
 
 SEARCH_URL = "https://api.adzuna.com/v1/api/jobs/fr/search/{page}"
@@ -38,7 +40,7 @@ class AdzunaSource:
         self,
         app_id: str,
         app_key: str,
-        max_pages: int = 5,
+        max_pages: int = 20,
         http: httpx.Client | None = None,
         retry_wait: wait_base = DEFAULT_WAIT,
     ) -> None:
@@ -77,16 +79,21 @@ class AdzunaSource:
                 if created <= until:
                     yield offer
 
-            if len(results) < RESULTS_PER_PAGE or page * RESULTS_PER_PAGE >= body.get("count", 0):
-                return
+            if page * RESULTS_PER_PAGE >= body["count"]:
+                return  # dernière page : tous les résultats ont été parcourus
+            if not results:
+                break  # Adzuna annonce d'autres résultats mais ne les donne pas
 
-    def fetch(self, since: datetime, until: datetime, keywords: list[str]) -> Iterator[RawOffer]:
-        for keyword in keywords:
-            for offer in self._search(keyword, since, until):
-                yield RawOffer(
-                    source=self.name,
-                    source_id=str(offer["id"]),
-                    payload=offer,
-                    matched_keyword=keyword,
-                    volatile_fields=VOLATILE_FIELDS,
-                )
+        raise WindowTruncated(
+            f"« {keyword} » : arrêt après {page} pages, avant {since:%d/%m %H:%M}"
+        )
+
+    def fetch(self, since: datetime, until: datetime, keyword: str) -> Iterator[RawOffer]:
+        for offer in self._search(keyword, since, until):
+            yield RawOffer(
+                source=self.name,
+                source_id=str(offer["id"]),
+                payload=offer,
+                matched_keyword=keyword,
+                volatile_fields=VOLATILE_FIELDS,
+            )

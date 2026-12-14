@@ -13,3 +13,5 @@ sources:
         description: "Quel mot-clé de recherche a trouvé quelle offre (une ligne par couple)."
       - name: ingestion_runs
         description: "Journal des collectes (fenêtre, statut, volumes)."
+      - name: keyword_coverage
+        description: "Fenêtre demandée pour chaque mot-clé, et si elle a été parcourue en entier."

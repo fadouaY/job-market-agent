@@ -25,14 +25,23 @@ class RawOffer(BaseModel):
     volatile_fields: frozenset[str] = frozenset()
 
 
+class WindowTruncated(Exception):
+    """La source n'a pas pu remonter jusqu'à `since` : il manque les offres les plus anciennes.
+
+    Levée par `fetch` APRÈS avoir renvoyé toutes les offres obtenues. Une exception plutôt
+    qu'un simple log : l'appelant ne peut pas l'ignorer sans le vouloir.
+    """
+
+
 class JobSource(Protocol):
     name: str
 
-    def fetch(self, since: datetime, until: datetime, keywords: list[str]) -> Iterator[RawOffer]:
-        """Renvoie les offres publiées entre `since` et `until` qui matchent un des mots-clés.
+    def fetch(self, since: datetime, until: datetime, keyword: str) -> Iterator[RawOffer]:
+        """Renvoie les offres publiées entre `since` et `until` qui matchent `keyword`.
 
-        Une même offre peut matcher plusieurs mots-clés : l'implémentation renvoie un
-        `RawOffer` par couple (offre, mot-clé), avec `matched_keyword` renseigné. C'est le
-        stockage qui déduplique les offres et garde la trace de chaque mot-clé.
+        Lève `WindowTruncated` à la fin si la fenêtre n'a pas pu être parcourue en entier.
+
+        Une même offre peut matcher plusieurs mots-clés : `matched_keyword` est renseigné, et
+        c'est le stockage qui déduplique les offres et garde la trace de chaque mot-clé.
         """
         ...

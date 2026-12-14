@@ -20,7 +20,9 @@ Statuts : ✅ fait · 🔄 en cours · ⏳ à faire
 | 1.1 | ✅ | Enregistrer le mot-clé qui a trouvé chaque offre |
 | 1.2 | ✅ | Exclure les champs volatils du hash de version |
 | 1.3 | 🔄 | Mesurer le bruit par mot-clé et ajuster la liste |
-| 1.4 | ⏳ | Garantir une collecte complète malgré le plafond de pages |
+| 1.4 | ✅ | Garantir une collecte complète malgré le plafond de pages |
+| 1.5 | ⏳ | Base en ligne (MotherDuck, à tester ; sinon fichier privé Hugging Face) |
+| 1.6 | ⏳ | Collecte quotidienne avec GitHub Actions, sans PC allumé |
 
 ### 1.1 — Enregistrer le mot-clé qui a trouvé chaque offre
 Aujourd'hui, une offre trouvée par plusieurs mots-clés n'est rattachée qu'au premier.
@@ -76,6 +78,24 @@ mots-clés, sauf « intelligence artificielle » (~250 offres en un seul jour).
 - **Sortie :** un indicateur « fenêtre tronquée » enregistré dans `ingestion_runs`, et une collecte
   planifiée assez fréquente (étape 3) pour rester sous le plafond.
 - **Terminé quand :** une collecte tronquée est visible dans les journaux au lieu d'être silencieuse.
+- **Volume mesuré (2026-12-12), offres par jour :** intelligence artificielle 746, LLM 145, machine
+  learning 113, data scientist 78, data engineer 76, data analyst 74, MLOps 38.
+- **Réalisé (2026-12-12) :** limite portée à 20 pages ; table `bronze.keyword_coverage` ; date de
+  reprise par mot-clé, calculée sur les fenêtres complètes et sans trou ; statut `partial` et
+  avertissement quand une fenêtre est tronquée ; option `--max-pages` pour un rattrapage. Les
+  messages d'erreur HTTP ne contiennent plus l'URL complète, donc plus la clé.
+- **Limite connue :** la collecte du 12/12 à 07:38 (avant ce correctif) est tronquée pour
+  « intelligence artificielle » et « LLM ». Rattrapage : `jm ingest --days 3 --max-pages 40`.
+
+### 1.5 — Base en ligne
+- **Entrée :** `data/warehouse.duckdb`.
+- **Sortie :** la même base, accessible depuis le PC et depuis GitHub Actions, jamais publique.
+- **Terminé quand :** `jm ingest` et `dbt build` passent sur la base en ligne, avec les mêmes totaux.
+
+### 1.6 — Collecte quotidienne avec GitHub Actions
+- **Entrée :** un horaire, et les clés dans les Secrets GitHub.
+- **Sortie :** `jm ingest` puis `dbt build` chaque jour, sans PC allumé.
+- **Terminé quand :** deux exécutions planifiées de suite réussissent, sans clé dans les journaux.
 
 ---
 

@@ -47,7 +47,8 @@ uv run pytest                # tests (aucune clé nécessaire, les API sont simu
 - **Ingestion idempotente.** Chaque offre est identifiée par `(source, id, hash du contenu)` :
   relancer une collecte ne crée pas de doublons, mais une offre modifiée est historisée.
 - **Ingestion incrémentale.** Chaque exécution est journalisée dans `ingestion_runs` ;
-  la suivante reprend là où la précédente s'est arrêtée (*watermark*).
+  la suivante reprend là où la précédente s'est arrêtée (*watermark*), mot-clé par mot-clé. Une
+  fenêtre tronquée par la limite d'appels est signalée, et redemandée à la collecte suivante.
 - **Interface commune aux sources** (`JobSource`). Ajouter une source ne touche ni au
   stockage ni à l'orchestration.
 - **Une seule source pour l'instant : Adzuna.** L'API « Offres d'emploi » de France Travail

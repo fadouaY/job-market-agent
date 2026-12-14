@@ -11,8 +11,10 @@ Principes :
   mais exclus du hash, sinon chaque collecte créerait une fausse « nouvelle version ».
 - **Mots-clés.** `offer_keyword_matches` note quel mot-clé a trouvé quelle offre (relation
   plusieurs-à-plusieurs), pour mesurer le bruit apporté par chaque mot-clé.
-- **Journal des exécutions.** Chaque collecte est tracée dans `ingestion_runs`. La fin de
-  fenêtre de la dernière collecte réussie sert de point de départ à la suivante (watermark).
+- **Journal des exécutions.** Chaque collecte est tracée dans `ingestion_runs`.
+- **Couverture par mot-clé.** `keyword_coverage` note, pour chaque mot-clé, la fenêtre demandée
+  et si elle a été parcourue en entier. La date de reprise (watermark) se calcule par mot-clé,
+  sur les fenêtres complètes et sans trou : un mot-clé tronqué repart de son ancienne date.
 
 Toutes les dates sont stockées en UTC, sans fuseau (TIMESTAMP).
 """
@@ -56,10 +58,20 @@ CREATE TABLE IF NOT EXISTS bronze.ingestion_runs (
     window_end    TIMESTAMP NOT NULL,
     started_at    TIMESTAMP NOT NULL,
     finished_at   TIMESTAMP,
-    status        VARCHAR   NOT NULL,  -- running | success | failed
+    status        VARCHAR   NOT NULL,  -- running | success | partial | failed
     n_fetched     INTEGER,
     n_inserted    INTEGER,
     error         VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS bronze.keyword_coverage (
+    run_id        VARCHAR   NOT NULL,
+    source        VARCHAR   NOT NULL,
+    keyword       VARCHAR   NOT NULL,
+    window_start  TIMESTAMP NOT NULL,
+    window_end    TIMESTAMP NOT NULL,
+    is_complete   BOOLEAN   NOT NULL,
+    PRIMARY KEY (run_id, keyword)
 );
 """
 
@@ -120,13 +132,49 @@ class BronzeStore:
             )
         return self.con.execute(count_sql).fetchone()[0] - before
 
-    def last_watermark(self, source: str) -> datetime | None:
-        row = self.con.execute(
-            "SELECT max(window_end) FROM bronze.ingestion_runs "
-            "WHERE source = ? AND status = 'success'",
+    def last_watermark(self, source: str, keyword: str) -> datetime | None:
+        """Date jusqu'à laquelle `keyword` est couvert sans trou (None si jamais collecté)."""
+        # Collectes antérieures à `keyword_coverage` : une seule date pour tous les mots-clés.
+        covered_until = self.con.execute(
+            "SELECT max(window_end) FROM bronze.ingestion_runs WHERE source = ? "
+            "AND status = 'success' "
+            "AND run_id NOT IN (SELECT run_id FROM bronze.keyword_coverage)",
             [source],
-        ).fetchone()
-        return row[0].replace(tzinfo=UTC) if row and row[0] else None
+        ).fetchone()[0]
+        windows = self.con.execute(
+            "SELECT window_start, window_end FROM bronze.keyword_coverage "
+            "WHERE source = ? AND keyword = ? AND is_complete ORDER BY window_start",
+            [source, keyword],
+        ).fetchall()
+        for start, end in windows:
+            if covered_until is None:
+                covered_until = end
+            elif start <= covered_until:
+                covered_until = max(covered_until, end)
+            else:
+                break  # trou entre deux fenêtres : on reprend avant le trou
+        return covered_until.replace(tzinfo=UTC) if covered_until else None
+
+    def record_coverage(
+        self,
+        run_id: str,
+        source: str,
+        keyword: str,
+        window_start: datetime,
+        window_end: datetime,
+        is_complete: bool,
+    ) -> None:
+        self.con.execute(
+            "INSERT INTO bronze.keyword_coverage VALUES (?, ?, ?, ?, ?, ?)",
+            [
+                run_id,
+                source,
+                keyword,
+                _utc_naive(window_start),
+                _utc_naive(window_end),
+                is_complete,
+            ],
+        )
 
     def start_run(self, run_id: str, source: str, window_start: datetime, window_end: datetime):
         self.con.execute(

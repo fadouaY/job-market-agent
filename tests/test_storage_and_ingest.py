@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from job_market.ingest import run_ingestion
-from job_market.sources.base import RawOffer
+from job_market.sources.base import RawOffer, WindowTruncated
 from job_market.storage import BronzeStore
 
 
@@ -22,19 +22,30 @@ def raw(source_id: str, title: str = "Data Engineer") -> RawOffer:
 
 
 class FakeSource:
+    """Source simulée : renvoie les offres du mot-clé demandé (ou sans mot-clé)."""
+
     name = "fake"
 
-    def __init__(self, offers: list[RawOffer], fail_after: int | None = None):
+    def __init__(
+        self,
+        offers: list[RawOffer],
+        fail_after: int | None = None,
+        truncated: set[str] | None = None,
+    ):
         self.offers = offers
         self.fail_after = fail_after
-        self.calls: list[tuple[datetime, datetime]] = []
+        self.truncated = truncated or set()
+        self.calls: list[tuple[str, datetime, datetime]] = []
 
-    def fetch(self, since, until, keywords) -> Iterator[RawOffer]:
-        self.calls.append((since, until))
-        for i, o in enumerate(self.offers):
+    def fetch(self, since, until, keyword) -> Iterator[RawOffer]:
+        self.calls.append((keyword, since, until))
+        mine = [o for o in self.offers if o.matched_keyword in (None, keyword)]
+        for i, o in enumerate(mine):
             if self.fail_after is not None and i == self.fail_after:
                 raise RuntimeError("API en panne")
             yield o
+        if keyword in self.truncated:
+            raise WindowTruncated(keyword)
 
 
 def test_insert_is_idempotent(store):
@@ -57,8 +68,8 @@ def test_second_run_resumes_from_watermark(store):
     run_ingestion(source, store, ["x"], until=t0)
     run_ingestion(source, store, ["x"], until=t1)
 
-    assert source.calls[0] == (t0 - timedelta(days=1), t0)  # premier run : 24 h par défaut
-    assert source.calls[1] == (t0, t1)  # second run : reprend au watermark
+    assert source.calls[0] == ("x", t0 - timedelta(days=1), t0)  # premier run : 24 h par défaut
+    assert source.calls[1] == ("x", t0, t1)  # second run : reprend au watermark
 
 
 def test_failed_run_is_recorded_and_does_not_move_watermark(store):
@@ -71,7 +82,8 @@ def test_failed_run_is_recorded_and_does_not_move_watermark(store):
     status, error = store.con.execute("SELECT status, error FROM bronze.ingestion_runs").fetchone()
     assert status == "failed"
     assert "API en panne" in error
-    assert store.last_watermark("fake") is None
+    assert store.last_watermark("fake", "x") is None
+    assert count(store, "raw_offers") == 2  # les offres reçues avant la panne sont gardées
 
 
 def hit(source_id: str, keyword: str, adref: str = "tok-1") -> RawOffer:
@@ -114,3 +126,47 @@ def test_n_fetched_counts_distinct_offers(store):
     result = run_ingestion(source, store, ["data", "llm"], until=datetime(2026, 11, 27, tzinfo=UTC))
     assert result.n_fetched == 2
     assert result.n_inserted == 2
+
+
+T0 = datetime(2026, 12, 9, tzinfo=UTC)
+
+
+def days(n: float) -> timedelta:
+    return timedelta(days=n)
+
+
+def test_truncated_keyword_restarts_from_its_old_date_and_others_move_on(store):
+    run_ingestion(FakeSource([]), store, ["data", "ia"], until=T0)
+
+    truncated = FakeSource([hit("1", "ia"), hit("2", "data")], truncated={"ia"})
+    result = run_ingestion(truncated, store, ["data", "ia"], until=T0 + days(1))
+    assert result.truncated_keywords == ["ia"]
+    assert result.n_inserted == 2  # les offres obtenues sont quand même stockées
+    status = store.con.execute(
+        "SELECT status FROM bronze.ingestion_runs WHERE run_id = ?", [result.run_id]
+    ).fetchone()
+    assert status == ("partial",)
+
+    source = FakeSource([])
+    run_ingestion(source, store, ["data", "ia"], until=T0 + days(2))
+    assert source.calls == [
+        ("data", T0 + days(1), T0 + days(2)),
+        ("ia", T0, T0 + days(2)),
+    ]
+    # Cette fois la fenêtre est complète : le retard est rattrapé.
+    assert store.last_watermark("fake", "ia") == T0 + days(2)
+
+
+def test_complete_window_after_a_gap_does_not_hide_the_gap(store):
+    run_ingestion(FakeSource([]), store, ["ia"], until=T0)
+    run_ingestion(FakeSource([]), store, ["ia"], since=T0 + days(4), until=T0 + days(5))
+    assert store.last_watermark("fake", "ia") == T0
+
+    run_ingestion(FakeSource([]), store, ["ia"], since=T0, until=T0 + days(4))
+    assert store.last_watermark("fake", "ia") == T0 + days(5)
+
+
+def test_watermark_uses_runs_older_than_keyword_coverage(store):
+    store.start_run("old", "fake", T0 - days(1), T0)
+    store.finish_run("old", "success", 0, 0)
+    assert store.last_watermark("fake", "ia") == T0

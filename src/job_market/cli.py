@@ -15,14 +15,14 @@ from job_market.storage import BronzeStore
 app = typer.Typer(help="Observatoire du marché de l'emploi IA & Data.", no_args_is_help=True)
 
 
-def build_sources(settings: Settings) -> dict[str, JobSource]:
+def build_sources(settings: Settings, max_pages: int | None = None) -> dict[str, JobSource]:
     """Instancie uniquement les sources dont les clés sont renseignées dans `.env`."""
     sources: dict[str, JobSource] = {}
     if settings.adzuna_app_id and settings.adzuna_app_key:
         sources["adzuna"] = AdzunaSource(
             settings.adzuna_app_id,
             settings.adzuna_app_key.get_secret_value(),
-            max_pages=settings.adzuna_max_pages_per_keyword,
+            max_pages=max_pages or settings.adzuna_max_pages_per_keyword,
         )
     return sources
 
@@ -46,10 +46,14 @@ def ingest(
         int | None,
         typer.Option(help="Force une fenêtre des N derniers jours (sinon : reprise incrémentale)"),
     ] = None,
+    max_pages: Annotated[
+        int | None,
+        typer.Option(min=1, help="Pages par mot-clé, pour un rattrapage ponctuel (50 offres/page)"),
+    ] = None,
 ) -> None:
     """Collecte les nouvelles offres et les stocke en bronze."""
     settings = get_settings()
-    available = build_sources(settings)
+    available = build_sources(settings, max_pages)
     wanted = list(available) if source == "all" else [source]
 
     if not available:
@@ -70,6 +74,13 @@ def ingest(
                     f"{name}: {result.n_fetched} reçues, {result.n_inserted} nouvelles",
                     fg="green",
                 )
+                if result.truncated_keywords:
+                    typer.secho(
+                        f"{name}: incomplet pour {', '.join(result.truncated_keywords)}. "
+                        "La prochaine collecte redemandera cette période ; si le message "
+                        "revient, relance avec --max-pages plus grand.",
+                        fg="yellow",
+                    )
             except Exception as exc:  # une source en panne ne doit pas bloquer les autres
                 failed = True
                 typer.secho(f"{name}: échec ({exc!r})", fg="red")

@@ -4,10 +4,12 @@ import re
 from datetime import UTC, datetime, timedelta
 
 import httpx
+import pytest
 import respx
 from tenacity import wait_none
 
 from job_market.sources.adzuna import AdzunaSource
+from job_market.sources.base import WindowTruncated
 
 
 def offer(i: int, created: datetime) -> dict:
@@ -37,7 +39,7 @@ def test_filters_window_and_stops_when_older_than_since():
             ]
         )
         source = AdzunaSource("id", "key", max_pages=5, http=httpx.Client(), retry_wait=wait_none())
-        result = list(source.fetch(since, until, ["machine learning"]))
+        result = list(source.fetch(since, until, "machine learning"))
 
     ids = {o.source_id for o in result}
     assert len(result) == 54
@@ -52,27 +54,39 @@ def test_filters_window_and_stops_when_older_than_since():
     assert {"adref", "redirect_url"} <= result[0].volatile_fields
 
 
-def test_respects_max_pages():
+def test_truncated_window_keeps_offers_then_raises():
     now = datetime.now(UTC)
     full_page = [offer(i, now - timedelta(minutes=i)) for i in range(50)]
+    received = []
     with respx.mock:
         route = respx.get(url__regex=re.compile(r".*/jobs/fr/search/\d+")).respond(
             200, json={"results": full_page, "count": 10_000}
         )
         source = AdzunaSource("id", "key", max_pages=2, http=httpx.Client(), retry_wait=wait_none())
-        list(source.fetch(now - timedelta(days=1), now, ["data"]))
-    assert route.call_count == 2
+        with pytest.raises(WindowTruncated, match="data"):
+            for o in source.fetch(now - timedelta(days=1), now, "data"):
+                received.append(o)
+    assert route.call_count == 2  # la limite d'appels est respectée
+    assert len(received) == 100  # les offres obtenues ne sont pas perdues
 
 
-def test_same_offer_is_returned_once_per_matching_keyword():
+def test_last_page_reached_is_not_truncated():
     now = datetime.now(UTC)
-    page = [offer(1, now - timedelta(minutes=5))]
+    full_page = [offer(i, now - timedelta(minutes=i)) for i in range(50)]
     with respx.mock:
         respx.get(url__regex=re.compile(r".*/jobs/fr/search/\d+")).respond(
-            200, json={"results": page, "count": 1}
+            200, json={"results": full_page, "count": 50}
+        )
+        source = AdzunaSource("id", "key", max_pages=1, http=httpx.Client(), retry_wait=wait_none())
+        assert len(list(source.fetch(now - timedelta(days=1), now, "data"))) == 50
+
+
+def test_empty_page_before_the_end_is_truncated():
+    now = datetime.now(UTC)
+    with respx.mock:
+        respx.get(url__regex=re.compile(r".*/jobs/fr/search/\d+")).respond(
+            200, json={"results": [], "count": 500}
         )
         source = AdzunaSource("id", "key", http=httpx.Client(), retry_wait=wait_none())
-        result = list(source.fetch(now - timedelta(days=1), now, ["data", "llm"]))
-
-    # Plus de déduplication dans le connecteur : c'est le stockage qui s'en charge.
-    assert [(o.source_id, o.matched_keyword) for o in result] == [("1", "data"), ("1", "llm")]
+        with pytest.raises(WindowTruncated):
+            list(source.fetch(now - timedelta(days=1), now, "data"))

@@ -28,8 +28,9 @@ class Settings(BaseSettings):
 
     adzuna_app_id: str | None = None
     adzuna_app_key: SecretStr | None = None
-    # Garde-fou pour rester dans le quota gratuit d'Adzuna.
-    adzuna_max_pages_per_keyword: int = 5
+    # Garde-fou pour rester dans le quota gratuit d'Adzuna (50 offres par page). Un mot-clé
+    # s'arrête dès qu'il atteint sa date de reprise : seul le plus gros approche la limite.
+    adzuna_max_pages_per_keyword: int = 20
 
     duckdb_path: Path = Path("data/warehouse.duckdb")
     keywords: list[str] = Field(default_factory=lambda: list(DEFAULT_KEYWORDS))
