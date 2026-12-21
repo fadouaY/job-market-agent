@@ -113,5 +113,18 @@ def stats() -> None:
         store.close()
 
 
+@app.command()
+def api(
+    host: Annotated[str, typer.Option(help="Adresse d'écoute")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port")] = 8000,
+    reload: Annotated[bool, typer.Option(help="Redémarre à chaque modification du code")] = False,
+) -> None:
+    """Lance l'API (documentation sur http://localhost:8000/docs)."""
+    import uvicorn
+
+    # L'application est donnée par son nom importable : c'est ce qu'exige le rechargement.
+    uvicorn.run("job_market.api.main:app", host=host, port=port, reload=reload)
+
+
 if __name__ == "__main__":
     app()
