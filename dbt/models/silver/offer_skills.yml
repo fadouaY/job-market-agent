@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: offer_skills
+    description: >
+      Compétences citées par chaque offre, repérées avec le dictionnaire (seed `skill_rules`)
+      dans le titre et la description. Une ligne par (offre, compétence, méthode). Toutes les
+      offres sont gardées : le filtre de pertinence s'applique en gold.
+    columns:
+      - name: offer_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('offers')
+                field: offer_key
+      - name: skill
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('skill_rules')
+                field: skill
+      - name: in_title
+        description: "Vrai si la compétence apparaît dans le titre."
+      - name: in_description
+        description: "Vrai si la compétence apparaît dans la description (tronquée par Adzuna)."
+      - name: extractor
+        description: "Méthode d'extraction : 'dictionary' (règles) ; 'llm' plus tard."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [dictionary, llm]

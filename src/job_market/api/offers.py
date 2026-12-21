@@ -39,6 +39,9 @@ BASE = """
     WHERE r.is_relevant
 """
 
+# Choix proposés pour la date de publication : aujourd'hui, 3, 7 et 30 derniers jours.
+DATE_WINDOWS = (1, 3, 7, 30)
+
 # Histogramme des salaires annuels : tranches de 5 000 €, de 20 000 à 120 000 €.
 BUCKET, LOW, HIGH = 5_000, 20_000, 120_000
 
@@ -53,6 +56,10 @@ def list_offers(
     salary_max: Annotated[int | None, Query(ge=0, description="Salaire annuel maximum")] = None,
     q: Annotated[
         str | None, Query(max_length=100, description="Texte dans le titre ou l'entreprise")
+    ] = None,
+    days: Annotated[
+        int | None,
+        Query(ge=1, le=365, description="Publiées depuis N jours (1 = aujourd'hui)"),
     ] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=60)] = 24,
@@ -75,6 +82,10 @@ def list_offers(
     if salary_max is not None:
         where.append("annual_salary <= ?")
         params.append(salary_max)
+    if days is not None:
+        # 1 = depuis minuit aujourd'hui, 3 = depuis avant-hier minuit, etc.
+        where.append("published_at >= current_date - ?")
+        params.append(days - 1)
     if q:
         where.append("(title ILIKE ? OR company ILIKE ?)")
         params += [f"%{q}%", f"%{q}%"]
@@ -117,8 +128,14 @@ def facets(con: Db) -> OfferFacets:
         """,
         [LOW, HIGH, BUCKET, BUCKET],
     )
+    windows = ", ".join(
+        f"count(*) FILTER (published_at >= current_date - {d - 1}) AS d{d}" for d in DATE_WINDOWS
+    )
+    by_date = rows(con, f"SELECT {windows} FROM ({BASE})")[0]
+
     return OfferFacets(
         roles=counts("role_family"),
+        dates=[Count(value=str(d), count=by_date[f"d{d}"]) for d in DATE_WINDOWS],
         contracts=counts("contract_type"),
         kinds=counts("kind"),
         salary_histogram=[

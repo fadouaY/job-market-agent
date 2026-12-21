@@ -71,9 +71,15 @@
 
 /* ---------- Filtres ---------- */
 
+/* Le panneau suit la page, mais défile seul s'il est plus haut que l'écran */
 .filters {
   position: sticky;
   top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--violet-line) transparent;
   display: grid;
   gap: 1.25rem;
 }
@@ -454,6 +460,8 @@
   .filters {
     display: none;
     position: static;
+    max-height: none;
+    overflow: visible;
   }
 
   .filters-open .filters {

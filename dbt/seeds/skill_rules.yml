@@ -1,0 +1,23 @@
+version: 2
+
+seeds:
+  - name: skill_rules
+    description: >
+      Dictionnaire des compétences repérées dans les offres. Le texte (titre + description)
+      est mis en minuscules et sans accents, puis chaque motif (regex) est testé : une offre
+      peut citer plusieurs compétences. `level` est un choix pédagogique, pas un résultat
+      statistique : 1 = bases, 2 = cœur du métier, 3 = pour aller plus loin. Ajouter une
+      compétence = ajouter une ligne (et un exemple dans tests/test_skill_rules.py).
+    columns:
+      - name: skill
+        tests: [unique, not_null]
+      - name: category
+        tests: [not_null]
+      - name: level
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+      - name: pattern
+        tests: [not_null]

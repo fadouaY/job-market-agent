@@ -1,5 +1,5 @@
 import type { Contract, OfferFacets, OfferFilters, OfferKind } from '../api'
-import { formatCount, formatEuros, isCatchAll } from '../format'
+import { DATE_LABEL, formatCount, formatEuros, isCatchAll } from '../format'
 
 interface Props {
   facets: OfferFacets
@@ -85,6 +85,17 @@ export function OfferFiltersPanel({ facets, filters, onChange, onReset }: Props)
         options={KINDS.map((k) => ({ ...k, count: count(facets.kinds, k.value) }))}
         value={filters.kind}
         onSelect={(kind) => onChange({ kind })}
+      />
+
+      <ChoiceList
+        name="Date de publication"
+        options={facets.dates.map((d) => ({
+          value: d.value,
+          label: DATE_LABEL[d.value] ?? `${d.value} derniers jours`,
+          count: d.count,
+        }))}
+        value={filters.days === undefined ? undefined : String(filters.days)}
+        onSelect={(days) => onChange({ days: days === undefined ? undefined : Number(days) })}
       />
 
       <ChoiceList

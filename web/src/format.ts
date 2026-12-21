@@ -48,3 +48,11 @@ export function initials(name: string | null): string {
   const words = name.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/)
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase()
 }
+
+/** Libellés du filtre de date (nombre de jours depuis la publication). */
+export const DATE_LABEL: Record<string, string> = {
+  '1': "Aujourd'hui",
+  '3': '3 derniers jours',
+  '7': '7 derniers jours',
+  '30': '30 derniers jours',
+}

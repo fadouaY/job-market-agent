@@ -6,3 +6,7 @@ union all
 select 'offers_by_role_month', role_family, month::varchar
 from {{ ref('offers_by_role_month') }}
 group by all having count(*) > 1
+union all
+select 'skills_by_role', role_family, skill
+from {{ ref('skills_by_role') }}
+group by all having count(*) > 1

@@ -1,0 +1,250 @@
+/* Page « Compétences » : la roadmap d'un métier en trois étapes, dans la charte violette. */
+
+/* ---------- Choix du métier ---------- */
+
+.role-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.role-pills button {
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.role-pills button:hover {
+  border-color: var(--violet-line);
+  background: var(--violet-soft);
+}
+
+.role-pills button[aria-pressed='true'] {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: #fff;
+}
+
+/* ---------- Résumé et progression ---------- */
+
+.roadmap-summary {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.roadmap-summary p {
+  margin: 0;
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.progress-track {
+  flex: 1 1 12rem;
+  max-width: 22rem;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--violet-soft);
+  overflow: hidden;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--violet), var(--violet-2));
+  transition: width 300ms ease;
+}
+
+.small-sample {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--amber);
+  font-size: var(--step--1);
+}
+
+/* ---------- Les trois étapes ---------- */
+
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.step {
+  position: relative;
+}
+
+.step-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.step-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-weight: 600;
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+
+.step-2 .step-number {
+  background: var(--violet);
+  color: #fff;
+}
+
+.step-3 .step-number {
+  background: var(--night);
+  color: #fff;
+}
+
+/* ---------- Une compétence ---------- */
+
+.skills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
+.skill input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.skill-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1.5px solid var(--violet-line);
+  border-radius: 5px;
+  color: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.skill input:focus-visible + .skill-box {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.skill input:checked + .skill-box {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+
+.skill-name {
+  font-weight: 600;
+}
+
+.skill-bar {
+  height: 6px;
+  margin: 0.4rem 0 0.25rem calc(1.15rem + 0.55rem);
+  border-radius: 999px;
+  background: var(--violet-soft);
+  overflow: hidden;
+}
+
+.skill-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--violet);
+}
+
+.step-1 .skill-bar span {
+  background: var(--violet-2);
+}
+
+.step-3 .skill-bar span {
+  background: var(--night-2);
+}
+
+.skill-figures {
+  margin: 0 0 0 calc(1.15rem + 0.55rem);
+  font-size: var(--step--1);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.skill.is-known .skill-name {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--teal);
+}
+
+.skill.is-known .skill-bar span {
+  background: var(--teal);
+  opacity: 0.45;
+}
+
+/* ---------- Limites ---------- */
+
+.limits .card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.limits ul {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  font-size: var(--step--1);
+  display: grid;
+  gap: 0.35rem;
+  max-width: 80ch;
+}
+
+@media (max-width: 75rem) {
+  .roadmap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-track span,
+  .skill-box,
+  .role-pills button {
+    transition: none;
+  }
+}

@@ -87,6 +87,7 @@ class OfferFacets(BaseModel):
     """De quoi construire les filtres : valeurs possibles et nombre d'offres pour chacune."""
 
     roles: list[Count]
+    dates: list[Count] = Field(description="Offres publiées depuis 1, 3, 7 et 30 jours")
     contracts: list[Count]
     kinds: list[Count]
     salary_histogram: list[SalaryBucket]

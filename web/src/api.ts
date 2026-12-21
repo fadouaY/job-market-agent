@@ -66,6 +66,7 @@ export interface Count {
 
 export interface OfferFacets {
   roles: Count[]
+  dates: Count[]
   contracts: Count[]
   kinds: Count[]
   salary_histogram: { start: number; end: number; count: number }[]
@@ -78,6 +79,8 @@ export interface OfferFilters {
   salary_min?: number
   salary_max?: number
   q?: string
+  /** Publiées depuis N jours (1 = aujourd'hui). */
+  days?: number
   page?: number
 }
 

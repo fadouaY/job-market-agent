@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from job_market.api.db import Db, rows
 from job_market.api.models import Health, OffersByRoleMonth, SalaryByRole
 from job_market.api.offers import router as offers_router
+from job_market.api.skills import router as skills_router
 
 
 def create_app(db_path: Path | str) -> FastAPI:
@@ -47,4 +48,5 @@ def create_app(db_path: Path | str) -> FastAPI:
         ]
 
     app.include_router(offers_router)
+    app.include_router(skills_router)
     return app

@@ -32,6 +32,13 @@ seeds:
         role_family: varchar
         pattern: varchar
         comment: varchar
+    skill_rules:
+      +column_types:
+        skill: varchar
+        category: varchar
+        level: integer
+        pattern: varchar
+        comment: varchar
     relevance_labels:
       +column_types:
         offer_key: varchar

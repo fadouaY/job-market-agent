@@ -26,7 +26,7 @@ const NAV: (NavItem & { key: string })[] = [
   { key: '#hiring', href: '/#hiring', label: 'Recrutement', icon: Briefcase },
   { key: '#trend', href: '/#trend', label: 'Tendances', icon: TrendingUp, soon: true },
   { key: '#regions', href: '/#regions', label: 'Régions', icon: MapIcon, soon: true },
-  { key: '#skills', href: '/#skills', label: 'Compétences', icon: Sparkles, soon: true },
+  { key: '/competences', href: '/competences', label: 'Compétences', icon: Sparkles },
 ]
 
 export function Sidebar({ active }: { active: string }) {

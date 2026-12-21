@@ -1,4 +1,4 @@
-import { Clock, ExternalLink, MapPin } from 'lucide-react'
+import { Building2, Clock, ExternalLink, MapPin } from 'lucide-react'
 
 import type { Offer } from '../api'
 import { formatAge, formatSalary, initials } from '../format'
@@ -41,10 +41,13 @@ export function OfferCard({ offer }: { offer: Offer }) {
           <h3 className="offer-title" title={offer.title}>
             {offer.title}
           </h3>
-          <p className="offer-company">{offer.company ?? 'Entreprise non indiquée'}</p>
+          <p className="offer-company">
+            {/* Adzuna laisse le nom vide pour les annonces anonymes (environ 1 sur 100) */}
+            {offer.company ?? 'Entreprise non communiquée'}
+          </p>
         </div>
         <span className="offer-logo" aria-hidden="true">
-          {initials(offer.company)}
+          {offer.company ? initials(offer.company) : <Building2 size={18} strokeWidth={1.8} />}
         </span>
       </div>
 

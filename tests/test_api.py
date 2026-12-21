@@ -30,18 +30,19 @@ def client(tmp_path):
         """
     )
     # Trois offres data (dont un stage) et une offre hors sujet, qui ne doit jamais sortir.
+    # Dates relatives à aujourd'hui : publiées aujourd'hui, hier et il y a 5 jours.
     con.execute("CREATE SCHEMA silver")
     con.execute(
         """
         CREATE TABLE silver.offers AS SELECT * FROM (VALUES
             ('a:1', 'Data Engineer Spark', 'Acme',  'Paris',  'Île-de-France',
-             TIMESTAMP '2026-12-20 09:00', 'permanent', 'https://x/1'),
+             current_date - 1 + TIME '09:00', 'permanent', 'https://x/1'),
             ('a:2', 'Stage Data Analyst',  'Beta',  'Lyon',   'Auvergne-Rhône-Alpes',
-             TIMESTAMP '2026-12-21 09:00', 'contract',  'https://x/2'),
+             current_date + TIME '09:00', 'contract',  'https://x/2'),
             ('a:3', 'AI Engineer LLM',     'Gamma', 'Nantes', 'Pays de la Loire',
-             TIMESTAMP '2026-12-19 09:00', NULL,        'https://x/3'),
+             current_date - 5 + TIME '09:00', NULL,        'https://x/3'),
             ('a:4', 'Téléconseiller',      'Delta', 'Lille',  'Hauts-de-France',
-             TIMESTAMP '2026-12-21 10:00', 'permanent', 'https://x/4')
+             current_date + TIME '10:00', 'permanent', 'https://x/4')
         ) AS t(offer_key, title, company, location_label, region, published_at,
                contract_type, url)
         """
@@ -169,3 +170,24 @@ def test_salary_histogram_clamps_high_salaries_into_last_bucket(client, tmp_path
     con.close()
     body = client.get("/offers/facets").json()
     assert body["salary_histogram"] == [{"start": 115000, "end": 120000, "count": 1}]
+
+
+def test_offers_filter_by_publication_date(client):
+    def keys(days):
+        params = {"days": days}
+        return [o["offer_key"] for o in client.get("/offers", params=params).json()["items"]]
+
+    assert keys(1) == ["a:2"]
+    assert keys(3) == ["a:2", "a:1"]
+    assert keys(7) == ["a:2", "a:1", "a:3"]
+    assert client.get("/offers", params={"days": 0}).status_code == 422
+
+
+def test_facets_count_offers_by_publication_window(client):
+    dates = client.get("/offers/facets").json()["dates"]
+    assert dates == [
+        {"value": "1", "count": 1},
+        {"value": "3", "count": 2},
+        {"value": "7", "count": 3},
+        {"value": "30", "count": 3},
+    ]

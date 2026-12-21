@@ -10,7 +10,7 @@ import {
 } from '../api'
 import { OfferCard } from '../components/OfferCard'
 import { OfferFiltersPanel } from '../components/OfferFiltersPanel'
-import { formatCount, formatEuros } from '../format'
+import { DATE_LABEL, formatCount, formatEuros } from '../format'
 
 const PAGE_SIZE = 24
 
@@ -25,6 +25,7 @@ function readFilters(): OfferFilters {
     salary_min: num('salary_min'),
     salary_max: num('salary_max'),
     q: p.get('q') ?? undefined,
+    days: num('days'),
     page: num('page'),
   }
 }
@@ -76,6 +77,7 @@ export function OffersPage() {
   }, [filters])
 
   const chips = [
+    filters.days && { key: 'days', label: DATE_LABEL[filters.days] ?? `${filters.days} jours` },
     filters.role && { key: 'role', label: filters.role },
     filters.kind && { key: 'kind', label: KIND_LABEL[filters.kind] },
     filters.contract && { key: 'contract', label: CONTRACT_LABEL[filters.contract] },

@@ -22,6 +22,30 @@ models:
       - name: is_small_sample
         description: "Vrai sous 20 offres : chiffre fragile."
 
+  - name: skills_by_role
+    description: >
+      Compétences citées par métier data/IA (stages et alternances compris), base de la roadmap.
+      Une annonce republiée compte une fois. Descriptions tronquées par Adzuna : les parts
+      mesurent ce qui est cité dans le début de l'annonce, pas tout ce qui est demandé.
+    columns:
+      - name: role_family
+        tests: [not_null]
+      - name: skill
+        tests: [not_null]
+      - name: level
+        description: "Choix pédagogique du seed : 1 = bases, 2 = cœur du métier, 3 = pour aller plus loin."
+        tests: [not_null]
+      - name: n_offers
+        description: "Annonces du métier qui citent la compétence : à afficher avec la part."
+      - name: n_role_offers_with_skills
+        description: "Annonces du métier qui citent au moins une compétence du dictionnaire."
+      - name: share_of_offers_with_skills
+        description: "n_offers / n_role_offers_with_skills : la part affichée dans la roadmap."
+      - name: share_of_all_offers
+        description: "n_offers / n_role_offers : borne basse, toutes annonces du métier."
+      - name: is_small_sample
+        description: "Vrai sous 20 annonces avec compétences pour ce métier : chiffres fragiles."
+
   - name: offers_by_role_month
     description: "Offres data/IA collectées, par métier et par mois de publication."
     columns:
