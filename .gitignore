@@ -1,6 +1,9 @@
 # Secrets : ne JAMAIS committer
 .env
 
+# Notes de travail personnelles (non publiées)
+*.local.md
+
 # Python
 __pycache__/
 *.py[cod]
