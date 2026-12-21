@@ -1,0 +1,472 @@
+/* Page Offres : barre de recherche, filtres, cartes pastel façon tableau d'offres. */
+
+.offers-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.search {
+  flex: 1 1 22rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+}
+
+.search:focus-within {
+  border-color: var(--violet-2);
+  box-shadow: 0 0 0 3px var(--violet-soft);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 0.75rem 0;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+}
+
+.filter-chip,
+.filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font: inherit;
+  font-size: var(--step--1);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.filter-chip {
+  background: var(--violet-soft);
+  border-color: transparent;
+  color: var(--violet);
+  font-weight: 500;
+}
+
+.filters-toggle {
+  display: none;
+}
+
+.offers-layout {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* ---------- Filtres ---------- */
+
+.filters {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.filters-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--step--1);
+  color: var(--violet);
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.filter-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.filter-group legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+
+.filter-option input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--violet);
+}
+
+.filter-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.histogram {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 3.5rem;
+}
+
+.histogram span {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: var(--line);
+}
+
+.histogram span.is-in {
+  background: var(--ink);
+}
+
+/* Deux curseurs superposés sur la même ligne */
+.range {
+  position: relative;
+  height: 1.25rem;
+}
+
+.range::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.range input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  appearance: none;
+}
+
+.range input::-webkit-slider-runnable-track {
+  background: none;
+}
+
+.range input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--card);
+  border: 3px solid var(--violet);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.range input::-moz-range-thumb {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--card);
+  border: 3px solid var(--violet);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.range-values {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--step--1);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ---------- Cartes d'offres ---------- */
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.offer {
+  --tone: #eceef3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.15rem;
+  border-radius: var(--radius-lg);
+  background: var(--tone);
+}
+
+.tone-card-lavender {
+  --tone: #ece8ff;
+}
+
+.tone-card-sky {
+  --tone: #e2edff;
+}
+
+.tone-card-mint {
+  --tone: #ddf4e7;
+}
+
+.tone-card-rose {
+  --tone: #fbe3ea;
+}
+
+.tone-card-peach {
+  --tone: #fdeedb;
+}
+
+.offer-salary {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.offer-salary span {
+  font-size: var(--step-0);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.offer-salary .offer-salary-none {
+  font-weight: 500;
+}
+
+.offer-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.offer-title {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.offer-company {
+  margin: 0.2rem 0 0;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.offer-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  font-weight: 650;
+  font-size: var(--step--1);
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 2px rgb(27 26 51 / 0.06);
+}
+
+.offer-meta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.offer-meta li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.offer-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.offer-tags li {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgb(27 26 51 / 0.12);
+  font-size: 0.75rem;
+}
+
+.offer-cta {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--night);
+  color: #fff;
+  font-size: var(--step--1);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.offer-cta:hover {
+  background: var(--violet);
+}
+
+/* La carte d'appel, glissée parmi les offres */
+.promo {
+  color: #fff;
+  background:
+    radial-gradient(90% 70% at 100% 100%, rgb(255 120 190 / 0.55), transparent 60%),
+    radial-gradient(80% 80% at 0% 0%, rgb(143 123 255 / 0.9), transparent 70%),
+    linear-gradient(160deg, #4b2fd6, #2a1a7a);
+}
+
+.promo h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 450;
+  line-height: 1.15;
+}
+
+.promo p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.promo-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 0.16);
+}
+
+.promo-cta {
+  margin-top: auto;
+  padding: 0.7rem;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* ---------- Pages et source ---------- */
+
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.pager button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.attribution {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Écran moyen et téléphone : les filtres passent dans un panneau à ouvrir */
+@media (max-width: 62rem) {
+  .offers-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    display: none;
+    position: static;
+  }
+
+  .filters-open .filters {
+    display: grid;
+  }
+
+  .filters-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-cta {
+    transition: none;
+  }
+}

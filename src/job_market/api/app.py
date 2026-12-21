@@ -4,34 +4,16 @@ Choix :
 - Lecture seule : chaque requête ouvre la base en `read_only`. Seuls la collecte et dbt écrivent.
 - Le chemin de la base vient de la configuration (`duckdb_path`) : passer à une base en ligne
   ne demandera de changer que ce réglage, pas le code.
-- Les requêtes ne lisent que la couche gold, déjà agrégée : l'API ne fait aucun calcul.
+- Les statistiques lisent la couche gold, déjà agrégée. La liste des offres lit silver.
 """
 
-from collections.abc import Iterator
 from pathlib import Path
-from typing import Annotated, Any
 
-import duckdb
-from fastapi import Depends, FastAPI, Request
+from fastapi import FastAPI
 
+from job_market.api.db import Db, rows
 from job_market.api.models import Health, OffersByRoleMonth, SalaryByRole
-
-
-def get_db(request: Request) -> Iterator[duckdb.DuckDBPyConnection]:
-    con = duckdb.connect(str(request.app.state.db_path), read_only=True)
-    try:
-        yield con
-    finally:
-        con.close()
-
-
-Db = Annotated[duckdb.DuckDBPyConnection, Depends(get_db)]
-
-
-def _rows(con: duckdb.DuckDBPyConnection, sql: str) -> list[dict[str, Any]]:
-    cursor = con.execute(sql)
-    columns = [c[0] for c in cursor.description]
-    return [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+from job_market.api.offers import router as offers_router
 
 
 def create_app(db_path: Path | str) -> FastAPI:
@@ -51,7 +33,7 @@ def create_app(db_path: Path | str) -> FastAPI:
         """Nombre d'offres data/IA collectées, par métier et par mois."""
         return [
             OffersByRoleMonth(**r)
-            for r in _rows(
+            for r in rows(
                 con, "SELECT * FROM gold.offers_by_role_month ORDER BY month, role_family"
             )
         ]
@@ -61,7 +43,8 @@ def create_app(db_path: Path | str) -> FastAPI:
         """Salaires annuels et tarifs journaliers par métier (hors stages et alternances)."""
         return [
             SalaryByRole(**r)
-            for r in _rows(con, "SELECT * FROM gold.salary_by_role ORDER BY role_family, pay_type")
+            for r in rows(con, "SELECT * FROM gold.salary_by_role ORDER BY role_family, pay_type")
         ]
 
+    app.include_router(offers_router)
     return app
