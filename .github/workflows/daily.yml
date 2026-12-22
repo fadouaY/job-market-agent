@@ -1,0 +1,53 @@
+# Collecte quotidienne, sans PC allumé.
+#
+# La base ne passe jamais par GitHub : elle est récupérée depuis le dataset privé Hugging Face,
+# mise à jour sur la machine de GitHub (effacée après chaque exécution), puis renvoyée.
+# Si une étape échoue, rien n'est renvoyé : la version en ligne reste la dernière correcte.
+#
+# Dépôt public = journaux publics : les commandes n'affichent que des nombres, jamais le
+# contenu des offres, et GitHub masque les secrets (***).
+
+name: Collecte quotidienne
+
+on:
+  schedule:
+    - cron: "0 5 * * *" # 5 h UTC, soit 6 h à Paris (7 h en été)
+  workflow_dispatch: # bouton « Run workflow » pour lancer à la main
+
+# Jamais deux collectes en même temps : deux envois se marcheraient dessus.
+concurrency:
+  group: daily-ingest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Installer les dépendances
+        run: uv sync --locked
+
+      - name: Récupérer la base (Hugging Face)
+        run: uv run jm pull
+
+      - name: Collecter les nouvelles offres (Adzuna)
+        run: uv run jm ingest
+
+      - name: Mettre à jour silver et gold (dbt, avec les tests)
+        run: uv run dbt build --project-dir dbt --profiles-dir dbt
+
+      - name: Renvoyer la base (Hugging Face)
+        run: uv run jm push
