@@ -1,4 +1,4 @@
-import { CalendarDays, Map as MapIcon, MapPin, Sparkles, TrendingUp } from 'lucide-react'
+import { CalendarDays, Map as MapIcon, MapPin, TrendingUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import {
@@ -10,6 +10,7 @@ import {
 } from '../api'
 import { Kpis } from '../components/Kpis'
 import { SalarySpectrum } from '../components/SalarySpectrum'
+import { SkillsCard } from '../components/SkillsCard'
 import { SoonCard } from '../components/SoonCard'
 import { VolumeBars } from '../components/VolumeBars'
 
@@ -112,10 +113,7 @@ export function DashboardPage() {
           <SoonCard id="regions" title="Carte des régions" icon={MapIcon}>
             Où se trouvent les offres en France, région par région.
           </SoonCard>
-          <SoonCard id="skills" title="Compétences demandées" icon={Sparkles}>
-            Les outils et compétences les plus cités dans les offres, extraits par un modèle de
-            langage.
-          </SoonCard>
+          <SkillsCard />
         </div>
       </>
     )}

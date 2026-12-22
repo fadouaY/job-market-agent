@@ -235,6 +235,54 @@
   max-width: 80ch;
 }
 
+/* ---------- Carte du tableau de bord ---------- */
+
+.skills-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.skills-card-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.skills-card-roles button {
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--muted);
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+}
+
+.skills-card-roles button[aria-pressed='true'] {
+  background: var(--violet-soft);
+  border-color: var(--violet-line);
+  color: var(--violet);
+  font-weight: 600;
+}
+
+.skills-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  color: var(--violet);
+  font-weight: 600;
+  font-size: var(--step--1);
+  text-decoration: none;
+}
+
+.skills-card-link:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 75rem) {
   .roadmap {
     grid-template-columns: minmax(0, 1fr);
