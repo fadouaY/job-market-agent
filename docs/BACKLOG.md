@@ -21,8 +21,8 @@ Statuts : ✅ fait · 🔄 en cours · ⏳ à faire
 | 1.2 | ✅ | Exclure les champs volatils du hash de version |
 | 1.3 | 🔄 | Mesurer le bruit par mot-clé et ajuster la liste |
 | 1.4 | ✅ | Garantir une collecte complète malgré le plafond de pages |
-| 1.5 | ⏳ | Base en ligne (MotherDuck, à tester ; sinon fichier privé Hugging Face) |
-| 1.6 | ⏳ | Collecte quotidienne avec GitHub Actions, sans PC allumé |
+| 1.5 | ✅ | Base en ligne : dataset privé Hugging Face (`jm push` / `jm pull`) |
+| 1.6 | 🔄 | Collecte quotidienne avec GitHub Actions, sans PC allumé |
 
 ### 1.1 — Enregistrer le mot-clé qui a trouvé chaque offre
 Aujourd'hui, une offre trouvée par plusieurs mots-clés n'est rattachée qu'au premier.
