@@ -8,6 +8,7 @@ import typer
 
 from job_market.config import Settings, get_settings
 from job_market.ingest import run_ingestion
+from job_market.remote import RemoteError
 from job_market.sources.adzuna import AdzunaSource
 from job_market.sources.base import JobSource
 from job_market.storage import BronzeStore
@@ -111,6 +112,43 @@ def stats() -> None:
             typer.echo(f"  {started:%Y-%m-%d %H:%M}  {src:<15} {status:<8} {fetched} / {inserted}")
     finally:
         store.close()
+
+
+def _hf_token(settings: Settings) -> str:
+    if not settings.hf_token:
+        typer.secho("HF_TOKEN absent de .env : impossible de joindre Hugging Face.", fg="red")
+        raise typer.Exit(1)
+    return settings.hf_token.get_secret_value()
+
+
+@app.command()
+def push() -> None:
+    """Envoie la base locale dans le dataset privé Hugging Face."""
+    from job_market import remote
+
+    settings = get_settings()
+    try:
+        version = remote.push(settings.duckdb_path, settings.hf_repo_id, _hf_token(settings))
+    except RemoteError as exc:
+        typer.secho(str(exc), fg="red")
+        raise typer.Exit(1) from exc
+    typer.secho(f"Base envoyée sur {settings.hf_repo_id} (version {version[:7]}).", fg="green")
+
+
+@app.command()
+def pull() -> None:
+    """Remplace la base locale par la dernière version en ligne (l'ancienne est gardée en .bak)."""
+    from job_market import remote
+
+    settings = get_settings()
+    try:
+        backup = remote.pull(settings.duckdb_path, settings.hf_repo_id, _hf_token(settings))
+    except RemoteError as exc:
+        typer.secho(str(exc), fg="red")
+        raise typer.Exit(1) from exc
+    typer.secho(f"Base à jour depuis {settings.hf_repo_id}.", fg="green")
+    if backup:
+        typer.echo(f"Ancienne version gardée dans {backup}.")
 
 
 @app.command()

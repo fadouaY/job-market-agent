@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     adzuna_max_pages_per_keyword: int = 20
 
     duckdb_path: Path = Path("data/warehouse.duckdb")
+
+    # Copie en ligne de la base : dataset privé Hugging Face (`jm push` / `jm pull`).
+    hf_token: SecretStr | None = None
+    hf_repo_id: str = "fadouayakoubi/job-market-warehouse"
     keywords: list[str] = Field(default_factory=lambda: list(DEFAULT_KEYWORDS))
 
 
