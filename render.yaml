@@ -1,0 +1,17 @@
+# Description du site pour Render (« Blueprint ») : Render lit ce fichier et crée le service.
+# Offre gratuite : le service s'endort après 15 min sans visite et se réveille en ~1 min ;
+# à chaque réveil, il récupère la dernière base (jm pull).
+services:
+  - type: web
+    name: job-market-agent
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    # Redéploie à chaque push sur main, mais seulement si la CI GitHub est verte.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Jeton Hugging Face en LECTURE SEULE : demandé à la création, jamais écrit ici.
+      - key: HF_TOKEN
+        sync: false

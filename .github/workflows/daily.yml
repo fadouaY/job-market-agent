@@ -51,3 +51,16 @@ jobs:
 
       - name: Renvoyer la base (Hugging Face)
         run: uv run jm push
+
+      # Le site relit la base au démarrage : on le redéploie pour qu'il prenne celle du jour.
+      # L'adresse du « deploy hook » Render est secrète : elle permet de lancer un déploiement.
+      - name: Mettre le site à jour (Render)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Pas de deploy hook Render configuré : étape ignorée."
+          else
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+            echo "Redéploiement du site demandé."
+          fi

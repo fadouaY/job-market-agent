@@ -191,3 +191,30 @@ def test_facets_count_offers_by_publication_window(client):
         {"value": "7", "count": 3},
         {"value": "30", "count": 3},
     ]
+
+
+def test_site_serves_the_front_and_the_api_under_api(tmp_path, client):
+    from job_market.api.site import create_site
+
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>accueil</html>", encoding="utf-8")
+    (dist / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
+    site = TestClient(create_site(client.app.state.db_path, dist))
+
+    assert site.get("/api/health").json() == {"status": "ok"}
+    assert site.get("/api/offers").json()["total"] == 3
+    assert site.get("/").text == "<html>accueil</html>"
+    # Adresse gérée par React : le serveur renvoie la page d'accueil, pas une 404.
+    assert site.get("/offres").text == "<html>accueil</html>"
+    assert site.get("/assets/app.js").text == "console.log(1)"
+    # Un vrai fichier manquant reste une 404.
+    assert site.get("/assets/absent.js").status_code == 404
+    assert site.get("/api/docs").status_code == 200
+
+
+def test_site_refuses_to_start_without_a_built_front(tmp_path):
+    from job_market.api.site import create_site
+
+    with pytest.raises(FileNotFoundError, match="Front non compilé"):
+        create_site(tmp_path / "w.duckdb", tmp_path / "dist")

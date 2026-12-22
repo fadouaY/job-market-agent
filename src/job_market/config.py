@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     # Copie en ligne de la base : dataset privé Hugging Face (`jm push` / `jm pull`).
     hf_token: SecretStr | None = None
     hf_repo_id: str = "fadouayakoubi/job-market-warehouse"
+
+    # Dossier du front compilé (`web/dist`). Défini seulement en ligne : le site entier est
+    # alors servi par FastAPI. En développement, c'est Vite qui sert le front.
+    web_dist: Path | None = None
     keywords: list[str] = Field(default_factory=lambda: list(DEFAULT_KEYWORDS))
 
 

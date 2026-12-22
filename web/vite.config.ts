@@ -38,6 +38,8 @@ export default defineConfig({
       workbox: {
         // Les polices sont mises en cache avec le reste : la page garde sa typographie hors ligne.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // Les pages de l'appli (ex. /offres) s'ouvrent hors ligne, mais jamais l'API ni sa doc.
+        navigateFallbackDenylist: [/^\/api\//],
         // Données de l'API : le réseau d'abord, la dernière réponse connue sinon.
         runtimeCaching: [
           {
