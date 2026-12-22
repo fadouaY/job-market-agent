@@ -1,5 +1,6 @@
 import type { PayType, SalaryByRole } from '../api'
-import { formatCount, formatEuros, isCatchAll } from '../format'
+import { formatCount, formatEuroRange, formatEuros, isCatchAll } from '../format'
+import { useI18n } from '../i18n/context'
 
 interface Props {
   rows: SalaryByRole[]
@@ -15,12 +16,13 @@ const STEP: Record<PayType, number> = { annual_salary: 10_000, daily_rate: 100 }
  * ce qui permet de les comparer d'un coup d'œil.
  */
 export function SalarySpectrum({ rows, payType }: Props) {
+  const { t, role } = useI18n()
   const data = rows
     .filter((r) => r.pay_type === payType)
     .sort((a, b) => Number(isCatchAll(a.role_family)) - Number(isCatchAll(b.role_family)) || b.median - a.median)
 
   if (data.length === 0) {
-    return <p className="empty">Pas encore assez d'offres avec ce type de rémunération.</p>
+    return <p className="empty">{t.spectrum.empty}</p>
   }
 
   const step = STEP[payType]
@@ -40,10 +42,10 @@ export function SalarySpectrum({ rows, payType }: Props) {
             style={{ '--i': i } as React.CSSProperties}
           >
             <div className="role">
-              <span className="role-name">{r.role_family}</span>
+              <span className="role-name">{role(r.role_family)}</span>
               <span className="role-count">
-                {formatCount(r.n_offers)} offres
-                {r.is_small_sample && ', échantillon faible'}
+                {t.spectrum.offers(formatCount(r.n_offers))}
+                {r.is_small_sample && t.spectrum.smallSample}
               </span>
             </div>
 
@@ -51,18 +53,18 @@ export function SalarySpectrum({ rows, payType }: Props) {
               <span
                 className="band"
                 style={{
-                  left: `${pct(r.p25)}%`,
+                  insetInlineStart: `${pct(r.p25)}%`,
                   width: `${pct(r.p75) - pct(r.p25)}%`,
                   transformOrigin: `${((r.median - r.p25) / (r.p75 - r.p25 || 1)) * 100}% 50%`,
                 }}
               />
-              <span className="median" style={{ left: `${pct(r.median)}%` }} />
+              <span className="median" style={{ insetInlineStart: `${pct(r.median)}%` }} />
             </div>
 
             <div className="reading">
               <span className="reading-median">{formatEuros(r.median)}</span>
               <span className="reading-range">
-                {formatEuros(r.p25, short)} à {formatEuros(r.p75, short)}
+                {formatEuroRange(r.p25, r.p75, short)}
               </span>
             </div>
           </li>
@@ -72,7 +74,7 @@ export function SalarySpectrum({ rows, payType }: Props) {
       <div className="axis" aria-hidden="true">
         <div className="axis-ticks">
           {ticks.map((t) => (
-            <span key={t} style={{ left: `${pct(t)}%` }}>
+            <span key={t} style={{ insetInlineStart: `${pct(t)}%` }}>
               {formatEuros(t, short)}
             </span>
           ))}

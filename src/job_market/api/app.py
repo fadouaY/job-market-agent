@@ -19,7 +19,7 @@ from job_market.api.skills import router as skills_router
 
 def create_app(db_path: Path | str) -> FastAPI:
     app = FastAPI(
-        title="Observatoire de l'emploi IA & Data",
+        title="Pivot · Métiers IA & Data",
         description="Volumes d'offres et salaires par métier, marché français (source : Adzuna).",
         version="0.1.0",
     )

@@ -1,45 +1,63 @@
-const integer = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
+// Mise en forme des nombres, montants et dates dans la langue choisie.
+// La langue est réglée par `setFormatLocale` (appelé par le fournisseur de langue).
 
-export const formatCount = (n: number) => integer.format(n)
+let locale = 'fr-FR'
+
+export function setFormatLocale(next: string) {
+  locale = next
+}
+
+export const formatCount = (n: number) =>
+  new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(n)
+
+export const formatPercent = (ratio: number) =>
+  new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(ratio)
+
+const euros = (short: boolean) =>
+  new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+    // Forme courte pour les axes et les fourchettes : « 52 k€ », « €52K ».
+    ...(short ? { notation: 'compact', maximumSignificantDigits: 3 } : {}),
+  })
 
 /** 52 000 € ou 52 k€ (forme courte pour les axes). */
 export function formatEuros(amount: number, short = false): string {
-  if (short && amount >= 1000) return `${integer.format(amount / 1000)} k€`
-  return `${integer.format(amount)} €`
+  return euros(short && amount >= 1000).format(amount)
+}
+
+/** « 45–50 k€ » : une fourchette, avec l'unité une seule fois. */
+export function formatEuroRange(low: number, high: number, short = false): string {
+  if (low === high) return formatEuros(low, short)
+  return euros(short && low >= 1000).formatRange(low, high)
 }
 
 /** La catégorie fourre-tout du classement : toujours affichée en dernier. */
 export const isCatchAll = (role: string) => role.startsWith('Autre')
 
 export function formatMonth(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+  return new Date(isoDate).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
 }
 
-const UNIT_LABEL = { hour: '/ heure', day: '/ jour', month: '/ mois', year: '/ an' } as const
+export function formatDate(date: Date): string {
+  return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+}
 
-/** « 45 – 50 k€ » et « / an », ou null si l'annonce ne donne pas de salaire. */
+/** Le montant d'une annonce (« 45–50 k€ »), ou null si elle ne donne pas de salaire. */
 export function formatSalary(
   min: number | null,
   max: number | null,
-  unit: keyof typeof UNIT_LABEL | null,
-): { amount: string; unit: string } | null {
+  unit: 'hour' | 'day' | 'month' | 'year' | null,
+): string | null {
   if (unit === null || (min === null && max === null)) return null
-  const short = unit === 'year'
-  const low = min ?? max!
-  const high = max ?? min!
-  const amount =
-    low === high
-      ? formatEuros(low, short)
-      : `${formatEuros(low, short).replace(/ k?€$/, '')} – ${formatEuros(high, short)}`
-  return { amount, unit: UNIT_LABEL[unit] }
+  return formatEuroRange(min ?? max!, max ?? min!, unit === 'year')
 }
-
-const relative = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' })
 
 /** « aujourd'hui », « hier », « il y a 3 jours ». */
 export function formatAge(isoDate: string): string {
   const days = Math.round((Date.now() - new Date(isoDate).getTime()) / 86_400_000)
-  return relative.format(-days, 'day')
+  return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-days, 'day')
 }
 
 /** Deux initiales pour la pastille de l'entreprise : « Keyrus » → « KE », « Data Corp » → « DC ». */
@@ -47,12 +65,4 @@ export function initials(name: string | null): string {
   if (!name) return '?'
   const words = name.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/)
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase()
-}
-
-/** Libellés du filtre de date (nombre de jours depuis la publication). */
-export const DATE_LABEL: Record<string, string> = {
-  '1': "Aujourd'hui",
-  '3': '3 derniers jours',
-  '7': '7 derniers jours',
-  '30': '30 derniers jours',
 }

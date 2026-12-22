@@ -1,7 +1,8 @@
 import { Briefcase, FileSearch, GraduationCap, Wallet, type LucideIcon } from 'lucide-react'
 
 import type { OffersByRoleMonth, SalaryByRole } from '../api'
-import { formatCount, formatEuros, formatMonth, isCatchAll } from '../format'
+import { formatCount, formatEuros, formatMonth, formatPercent, isCatchAll } from '../format'
+import { useI18n, type I18n } from '../i18n/context'
 
 interface Kpi {
   label: string
@@ -35,7 +36,11 @@ function Ring({ ratio }: { ratio: number }) {
 }
 
 /** Quatre indicateurs calculés à partir des tables gold : aucun chiffre n'est saisi à la main. */
-function computeKpis(salaries: SalaryByRole[], volumes: OffersByRoleMonth[]): Kpi[] {
+function computeKpis(
+  salaries: SalaryByRole[],
+  volumes: OffersByRoleMonth[],
+  { t, role }: I18n,
+): Kpi[] {
   const total = volumes.reduce((s, v) => s + v.n_offers, 0)
   const internships = volumes.reduce((s, v) => s + v.n_internships, 0)
   const firstMonth = volumes.map((v) => v.month).sort()[0]
@@ -52,31 +57,31 @@ function computeKpis(salaries: SalaryByRole[], volumes: OffersByRoleMonth[]): Kp
 
   return [
     {
-      label: 'Offres analysées',
+      label: t.kpi.offers,
       value: formatCount(total),
-      hint: firstMonth ? `depuis ${formatMonth(firstMonth)}` : '',
+      hint: firstMonth ? t.kpi.offersHint(formatMonth(firstMonth)) : '',
       icon: FileSearch,
       tone: 'violet',
     },
     {
-      label: 'Salaire médian AI Engineer',
+      label: t.kpi.aiSalary,
       value: ai ? formatEuros(ai.median) : '—',
-      hint: ai ? `brut annuel, ${formatCount(ai.n_offers)} offres` : 'pas encore assez d’offres',
+      hint: ai ? t.kpi.aiSalaryHint(formatCount(ai.n_offers)) : t.kpi.notEnough,
       icon: Wallet,
       tone: 'teal',
     },
     {
-      label: 'Métier le plus recherché',
-      value: topRole,
-      hint: `${formatCount(topCount)} offres`,
+      label: t.kpi.topRole,
+      value: role(topRole),
+      hint: t.kpi.topRoleHint(formatCount(topCount)),
       icon: Briefcase,
       tone: 'amber',
       isText: true,
     },
     {
-      label: 'Part de stages',
-      value: total ? `${Math.round((internships / total) * 100)} %` : '—',
-      hint: `${formatCount(internships)} stages sur ${formatCount(total)} offres`,
+      label: t.kpi.internShare,
+      value: total ? formatPercent(internships / total) : '—',
+      hint: t.kpi.internHint(formatCount(internships), formatCount(total)),
       icon: GraduationCap,
       tone: 'rose',
       ratio: total ? internships / total : undefined,
@@ -91,13 +96,14 @@ export function Kpis({
   salaries: SalaryByRole[]
   volumes: OffersByRoleMonth[]
 }) {
+  const i18n = useI18n()
   return (
     <ul className="kpis">
-      {computeKpis(salaries, volumes).map(({ label, value, hint, icon: Icon, tone, isText, ratio }) => (
+      {computeKpis(salaries, volumes, i18n).map(({ label, value, hint, icon: Icon, tone, isText, ratio }) => (
         <li key={label} className="card kpi">
           {ratio === undefined ? (
             <span className={`kpi-icon tone-${tone}`} aria-hidden="true">
-              <Icon size={20} strokeWidth={1.8} />
+              <Icon size={17} strokeWidth={1.6} />
             </span>
           ) : (
             <Ring ratio={ratio} />

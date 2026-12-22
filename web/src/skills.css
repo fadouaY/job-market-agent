@@ -5,19 +5,19 @@
 .role-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  gap: 0.4rem;
+  margin-bottom: 1.1rem;
 }
 
 .role-pills button {
   font: inherit;
-  font-size: var(--step--1);
+  font-size: var(--step--2);
   font-weight: 500;
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 0.5rem 1rem;
+  padding: 0.35rem 0.85rem;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
@@ -57,7 +57,7 @@
 .progress-track {
   flex: 1 1 12rem;
   max-width: 22rem;
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
   background: var(--violet-soft);
   overflow: hidden;
@@ -106,9 +106,10 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
+  font-size: var(--step--1);
   font-weight: 600;
   background: var(--violet-soft);
   color: var(--violet);
@@ -153,10 +154,10 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1rem;
+  height: 1rem;
   border: 1.5px solid var(--violet-line);
-  border-radius: 5px;
+  border-radius: 4px;
   color: transparent;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
@@ -173,12 +174,14 @@
 }
 
 .skill-name {
-  font-weight: 600;
+  font-size: var(--step--1);
+  font-weight: 560;
 }
 
 .skill-bar {
-  height: 6px;
-  margin: 0.4rem 0 0.25rem calc(1.15rem + 0.55rem);
+  height: 4px;
+  margin-block: 0.35rem 0.2rem;
+  margin-inline-start: calc(1rem + 0.55rem);
   border-radius: 999px;
   background: var(--violet-soft);
   overflow: hidden;
@@ -200,10 +203,10 @@
 }
 
 .skill-figures {
-  margin: 0 0 0 calc(1.15rem + 0.55rem);
-  font-size: var(--step--1);
+  margin: 0;
+  margin-inline-start: calc(1rem + 0.55rem);
+  font-size: var(--step--2);
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .skill.is-known .skill-name {
@@ -226,10 +229,10 @@
 }
 
 .limits ul {
-  margin: 0.75rem 0 0;
-  padding-left: 1.2rem;
+  margin: 0.65rem 0 0;
+  padding-inline-start: 1.2rem;
   color: var(--muted);
-  font-size: var(--step--1);
+  font-size: var(--step--2);
   display: grid;
   gap: 0.35rem;
   max-width: 80ch;
@@ -251,12 +254,12 @@
 
 .skills-card-roles button {
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--step--2);
   color: var(--muted);
   background: var(--canvas);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 0.25rem 0.6rem;
+  padding: 0.18rem 0.55rem;
   cursor: pointer;
 }
 
@@ -264,7 +267,7 @@
   background: var(--violet-soft);
   border-color: var(--violet-line);
   color: var(--violet);
-  font-weight: 600;
+  font-weight: 560;
 }
 
 .skills-card-link {
@@ -272,10 +275,10 @@
   align-items: center;
   gap: 0.35rem;
   margin-top: auto;
-  padding-top: 1rem;
+  padding-top: 0.85rem;
   color: var(--violet);
-  font-weight: 600;
-  font-size: var(--step--1);
+  font-weight: 560;
+  font-size: var(--step--2);
   text-decoration: none;
 }
 

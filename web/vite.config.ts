@@ -14,8 +14,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: "Observatoire de l'emploi IA & Data",
-        short_name: 'Observatoire',
+        name: 'Pivot · Métiers IA & Data',
+        short_name: 'Pivot',
         description:
           "Salaires et volumes d'offres des métiers de l'IA et de la data en France.",
         lang: 'fr',

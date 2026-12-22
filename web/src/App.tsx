@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 
+import { LanguageSwitch } from './components/LanguageSwitch'
 import { Sidebar } from './components/Sidebar'
+import { useI18n } from './i18n/context'
 import { DashboardPage } from './pages/DashboardPage'
 import { OffersPage } from './pages/OffersPage'
 import { SkillsPage } from './pages/SkillsPage'
@@ -26,6 +28,7 @@ function useLocation() {
 
 export default function App() {
   const location = useLocation()
+  const { t } = useI18n()
   const page =
     location === '/offres' ? <OffersPage /> : location === '/competences' ? <SkillsPage /> : <DashboardPage />
 
@@ -33,8 +36,10 @@ export default function App() {
     <div className="shell">
       <Sidebar active={location} />
       <main className="content" id="overview">
+        {/* Sur téléphone, la barre latérale devient une barre du bas : le sélecteur vient ici. */}
+        <LanguageSwitch className="lang-switch-mobile" />
         {page}
-        <footer className="colophon">Un projet de Fadoua Yaakoubi. Source des offres : Adzuna.</footer>
+        <footer className="colophon">{t.colophon}</footer>
       </main>
     </div>
   )

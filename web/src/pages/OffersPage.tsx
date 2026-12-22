@@ -10,7 +10,8 @@ import {
 } from '../api'
 import { OfferCard } from '../components/OfferCard'
 import { OfferFiltersPanel } from '../components/OfferFiltersPanel'
-import { DATE_LABEL, formatCount, formatEuros } from '../format'
+import { formatCount, formatEuros } from '../format'
+import { useI18n } from '../i18n/context'
 
 const PAGE_SIZE = 24
 
@@ -37,10 +38,9 @@ function writeFilters(filters: OfferFilters) {
   window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname)
 }
 
-const KIND_LABEL = { job: 'Emploi', internship: 'Stage', apprenticeship: 'Alternance' }
-const CONTRACT_LABEL = { permanent: 'CDI', contract: 'CDD ou mission' }
-
 export function OffersPage() {
+  const { t, role } = useI18n()
+  const o = t.offers
   const [filters, setFilters] = useState<OfferFilters>(readFilters)
   const [search, setSearch] = useState(filters.q ?? '')
   const [facets, setFacets] = useState<OfferFacets | null>(null)
@@ -77,15 +77,15 @@ export function OffersPage() {
   }, [filters])
 
   const chips = [
-    filters.days && { key: 'days', label: DATE_LABEL[filters.days] ?? `${filters.days} jours` },
-    filters.role && { key: 'role', label: filters.role },
-    filters.kind && { key: 'kind', label: KIND_LABEL[filters.kind] },
-    filters.contract && { key: 'contract', label: CONTRACT_LABEL[filters.contract] },
-    filters.salary_min && { key: 'salary_min', label: `Dès ${formatEuros(filters.salary_min, true)}` },
-    filters.salary_max && {
-      key: 'salary_max',
-      label: `Jusqu'à ${formatEuros(filters.salary_max, true)}`,
+    filters.days && {
+      key: 'days',
+      label: t.dates[filters.days] ?? t.lastDays(formatCount(filters.days)),
     },
+    filters.role && { key: 'role', label: role(filters.role) },
+    filters.kind && { key: 'kind', label: t.kinds[filters.kind] },
+    filters.contract && { key: 'contract', label: t.contracts[filters.contract] },
+    filters.salary_min && { key: 'salary_min', label: o.from(formatEuros(filters.salary_min, true)) },
+    filters.salary_max && { key: 'salary_max', label: o.upTo(formatEuros(filters.salary_max, true)) },
   ].filter(Boolean) as { key: keyof OfferFilters; label: string }[]
 
   const current = page?.page ?? 1
@@ -99,22 +99,18 @@ export function OffersPage() {
     <>
       <header className="topbar">
         <div>
-          <h1>Offres d'emploi</h1>
-          <p className="subtitle">
-            {page
-              ? `${formatCount(page.total)} offres data et IA, les plus récentes d'abord.`
-              : 'Les offres data et IA, les plus récentes d’abord.'}
-          </p>
+          <h1>{o.title}</h1>
+          <p className="subtitle">{page ? o.subtitleCount(formatCount(page.total)) : o.subtitle}</p>
         </div>
       </header>
 
       <div className="offers-toolbar">
         <label className="search">
-          <Search size={18} aria-hidden="true" />
-          <span className="sr-only">Rechercher</span>
+          <Search size={16} aria-hidden="true" />
+          <span className="sr-only">{o.search}</span>
           <input
             type="search"
-            placeholder="Poste ou entreprise : Spark, LLM, Thales…"
+            placeholder={o.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -125,8 +121,9 @@ export function OffersPage() {
           aria-expanded={showFilters}
           onClick={() => setShowFilters((s) => !s)}
         >
-          <SlidersHorizontal size={16} aria-hidden="true" />
-          Filtres{chips.length > 0 && ` (${chips.length})`}
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          {o.filters}
+          {chips.length > 0 && ` (${formatCount(chips.length)})`}
         </button>
         {chips.map((c) => (
           <button
@@ -136,8 +133,8 @@ export function OffersPage() {
             onClick={() => update({ [c.key]: undefined })}
           >
             {c.label}
-            <X size={14} aria-hidden="true" />
-            <span className="sr-only">Retirer ce filtre</span>
+            <X size={13} aria-hidden="true" />
+            <span className="sr-only">{o.removeFilter}</span>
           </button>
         ))}
       </div>
@@ -147,19 +144,18 @@ export function OffersPage() {
           <OfferFiltersPanel facets={facets} filters={filters} onChange={update} onReset={reset} />
         )}
 
-        <section aria-label="Liste des offres" aria-busy={!page}>
+        <section aria-label={o.list} aria-busy={!page}>
           {failed && (
-            <p className="card notice">
-              L'API ne répond pas. Lance <code>uv run jm api</code> à la racine du projet, puis
-              recharge la page.
+            <p className="card notice" role="alert">
+              {t.apiDown}
             </p>
           )}
 
           {page && page.items.length === 0 && (
             <div className="card notice">
-              <p>Aucune offre ne correspond à ces filtres.</p>
+              <p>{o.empty}</p>
               <button type="button" className="link-button" onClick={reset}>
-                Effacer les filtres
+                {o.clearFilters}
               </button>
             </div>
           )}
@@ -174,35 +170,33 @@ export function OffersPage() {
           </div>
 
           {page && page.total > PAGE_SIZE && (
-            <nav className="pager" aria-label="Pages">
+            <nav className="pager" aria-label={o.pages}>
               <button
                 type="button"
                 disabled={current <= 1}
                 onClick={() => update({ page: current - 1 })}
               >
-                <ChevronLeft size={16} aria-hidden="true" />
-                Précédente
+                <ChevronLeft size={15} className="flip-rtl" aria-hidden="true" />
+                {o.previous}
               </button>
-              <span>
-                Page {current} sur {formatCount(pages)}
-              </span>
+              <span>{o.pageOf(formatCount(current), formatCount(pages))}</span>
               <button
                 type="button"
                 disabled={current >= pages}
                 onClick={() => update({ page: current + 1 })}
               >
-                Suivante
-                <ChevronRight size={16} aria-hidden="true" />
+                {o.next}
+                <ChevronRight size={15} className="flip-rtl" aria-hidden="true" />
               </button>
             </nav>
           )}
 
           <p className="attribution">
-            Offres fournies par{' '}
-            <a href="https://www.adzuna.fr" target="_blank" rel="noopener noreferrer">
-              Adzuna
-            </a>
-            . Chaque bouton ouvre l'annonce d'origine.
+            {o.attribution(
+              <a href="https://www.adzuna.fr" target="_blank" rel="noopener noreferrer">
+                Adzuna
+              </a>,
+            )}
           </p>
         </section>
       </div>
@@ -211,15 +205,16 @@ export function OffersPage() {
 }
 
 function PromoCard() {
+  const { t } = useI18n()
   return (
     <article className="offer promo">
       <span className="promo-icon" aria-hidden="true">
-        <Wallet size={22} />
+        <Wallet size={18} strokeWidth={1.6} />
       </span>
-      <h3>Combien vaut ton profil ?</h3>
-      <p>Compare le salaire d'une offre à la médiane de son métier avant de postuler.</p>
+      <h3>{t.promo.title}</h3>
+      <p>{t.promo.text}</p>
       <a className="promo-cta" href="/#salaries">
-        Voir les salaires par métier
+        {t.promo.cta}
       </a>
     </article>
   )

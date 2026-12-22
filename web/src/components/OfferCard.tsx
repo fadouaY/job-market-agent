@@ -2,6 +2,7 @@ import { Building2, Clock, ExternalLink, MapPin } from 'lucide-react'
 
 import type { Offer } from '../api'
 import { formatAge, formatSalary, initials } from '../format'
+import { useI18n } from '../i18n/context'
 
 // Une teinte pastel par métier : la couleur de la carte dit de quel métier il s'agit.
 const ROLE_TONE: Record<string, string> = {
@@ -12,66 +13,67 @@ const ROLE_TONE: Record<string, string> = {
   'Data Analyst': 'mint',
 }
 
-const CONTRACT_LABEL = { permanent: 'CDI', contract: 'CDD ou mission' } as const
-const KIND_LABEL = { internship: 'Stage', apprenticeship: 'Alternance', job: null } as const
-
 export function OfferCard({ offer }: { offer: Offer }) {
+  const { t, role } = useI18n()
   const salary = formatSalary(offer.salary_min, offer.salary_max, offer.salary_unit)
   const tone = ROLE_TONE[offer.role_family] ?? 'stone'
   const tags = [
-    offer.role_family,
-    KIND_LABEL[offer.kind],
-    offer.contract_type && CONTRACT_LABEL[offer.contract_type],
+    role(offer.role_family),
+    offer.kind !== 'job' && t.kinds[offer.kind],
+    offer.contract_type && t.contracts[offer.contract_type],
   ].filter(Boolean) as string[]
 
   return (
     <article className={`offer tone-card-${tone}`}>
       <p className="offer-salary">
-        {salary ? (
+        {salary && offer.salary_unit ? (
           <>
-            {salary.amount} <span>{salary.unit}</span>
+            <bdi>{salary}</bdi> <span>{t.units[offer.salary_unit]}</span>
           </>
         ) : (
-          <span className="offer-salary-none">Salaire non indiqué</span>
+          <span className="offer-salary-none">{t.offer.salaryNone}</span>
         )}
       </p>
 
       <div className="offer-head">
         <div>
-          <h3 className="offer-title" title={offer.title}>
+          <h3 className="offer-title" title={offer.title} dir="auto">
             {offer.title}
           </h3>
-          <p className="offer-company">
+          <p className="offer-company" dir="auto">
             {/* Adzuna laisse le nom vide pour les annonces anonymes (environ 1 sur 100) */}
-            {offer.company ?? 'Entreprise non communiquée'}
+            {offer.company ?? t.offer.companyNone}
           </p>
         </div>
         <span className="offer-logo" aria-hidden="true">
-          {offer.company ? initials(offer.company) : <Building2 size={18} strokeWidth={1.8} />}
+          {offer.company ? initials(offer.company) : <Building2 size={16} strokeWidth={1.6} />}
         </span>
       </div>
 
       <ul className="offer-meta">
         <li>
-          <MapPin size={15} aria-hidden="true" />
+          <MapPin size={13} aria-hidden="true" />
           {offer.location ?? offer.region ?? 'France'}
         </li>
         <li>
-          <Clock size={15} aria-hidden="true" />
-          Publiée {formatAge(offer.published_at)}
+          <Clock size={13} aria-hidden="true" />
+          {t.offer.published(formatAge(offer.published_at))}
         </li>
       </ul>
 
-      <ul className="offer-tags" aria-label="Caractéristiques">
+      <ul className="offer-tags" aria-label={t.offer.tags}>
         {tags.map((t) => (
           <li key={t}>{t}</li>
         ))}
       </ul>
 
       <a className="offer-cta" href={offer.url} target="_blank" rel="noopener noreferrer">
-        Voir l'offre
-        <ExternalLink size={15} aria-hidden="true" />
-        <span className="sr-only"> {offer.title} (s'ouvre sur Adzuna)</span>
+        {t.offer.cta}
+        <ExternalLink size={14} aria-hidden="true" />
+        <span className="sr-only">
+          {' '}
+          {offer.title} ({t.offer.opensOn})
+        </span>
       </a>
     </article>
   )

@@ -4,16 +4,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 1.25rem;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
 .search {
   flex: 1 1 22rem;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0 1rem;
+  gap: 0.5rem;
+  padding: 0 0.9rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card);
@@ -30,8 +30,9 @@
   min-width: 0;
   border: 0;
   outline: 0;
-  padding: 0.75rem 0;
+  padding: 0.55rem 0;
   font: inherit;
+  font-size: var(--step--1);
   color: var(--ink);
   background: none;
 }
@@ -40,13 +41,13 @@
 .filters-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.85rem;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card);
   font: inherit;
-  font-size: var(--step--1);
+  font-size: var(--step--2);
   color: var(--ink);
   cursor: pointer;
 }
@@ -64,8 +65,8 @@
 
 .offers-layout {
   display: grid;
-  grid-template-columns: 16.5rem minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 1rem;
   align-items: start;
 }
 
@@ -81,7 +82,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--violet-line) transparent;
   display: grid;
-  gap: 1.25rem;
+  gap: 1.1rem;
 }
 
 .filters-head {
@@ -95,7 +96,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: var(--step--1);
+  font-size: var(--step--2);
   color: var(--violet);
   cursor: pointer;
 }
@@ -114,31 +115,31 @@
 }
 
 .filter-group legend {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
   padding: 0;
-  font-weight: 600;
+  font-size: var(--step--1);
+  font-weight: 580;
 }
 
 .filter-option {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.3rem 0;
+  gap: 0.55rem;
+  padding: 0.22rem 0;
   font-size: var(--step--1);
   cursor: pointer;
 }
 
 .filter-option input {
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 0.95rem;
+  height: 0.95rem;
   margin: 0;
   accent-color: var(--violet);
 }
 
 .filter-count {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .histogram {
@@ -167,8 +168,7 @@
 .range::before {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   top: 50%;
   height: 3px;
   margin-top: -1.5px;
@@ -217,7 +217,6 @@
   justify-content: space-between;
   font-size: var(--step--1);
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 
 .filter-note {
@@ -230,16 +229,16 @@
 
 .offers-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.85rem;
 }
 
 .offer {
   --tone: #eceef3;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.15rem;
+  gap: 0.7rem;
+  padding: 1rem;
   border-radius: var(--radius-lg);
   background: var(--tone);
 }
@@ -266,14 +265,13 @@
 
 .offer-salary {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .offer-salary span {
-  font-size: var(--step-0);
+  font-size: var(--step--1);
   font-weight: 400;
   color: var(--muted);
 }
@@ -290,9 +288,9 @@
 
 .offer-title {
   margin: 0;
-  font-size: var(--step-1);
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: 0.9375rem;
+  font-weight: 580;
+  line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -300,8 +298,8 @@
 }
 
 .offer-company {
-  margin: 0.2rem 0 0;
-  font-size: var(--step--1);
+  margin: 0.15rem 0 0;
+  font-size: var(--step--2);
   color: var(--muted);
 }
 
@@ -309,12 +307,12 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-sm);
   background: var(--card);
-  font-weight: 650;
-  font-size: var(--step--1);
+  font-weight: 600;
+  font-size: var(--step--2);
   letter-spacing: 0.02em;
   box-shadow: 0 1px 2px rgb(27 26 51 / 0.06);
 }
@@ -324,15 +322,15 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.3rem;
-  font-size: var(--step--1);
+  gap: 0.25rem;
+  font-size: var(--step--2);
   color: var(--muted);
 }
 
 .offer-meta li {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .offer-tags {
@@ -341,14 +339,14 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.3rem;
 }
 
 .offer-tags li {
-  padding: 0.3rem 0.7rem;
+  padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  border: 1px solid rgb(27 26 51 / 0.12);
-  font-size: 0.75rem;
+  border: 1px solid rgb(27 26 51 / 0.1);
+  font-size: var(--step--2);
 }
 
 .offer-cta {
@@ -356,12 +354,12 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.7rem;
+  gap: 0.4rem;
+  padding: 0.5rem;
   border-radius: var(--radius-sm);
   background: var(--night);
   color: #fff;
-  font-size: var(--step--1);
+  font-size: var(--step--2);
   font-weight: 500;
   text-decoration: none;
   transition: background-color 150ms ease;
@@ -383,33 +381,34 @@
 .promo h3 {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1.75rem;
-  font-weight: 450;
-  line-height: 1.15;
+  font-size: 1.4rem;
+  font-weight: 420;
+  line-height: 1.18;
 }
 
 .promo p {
   margin: 0;
+  font-size: var(--step--1);
   color: rgb(255 255 255 / 0.85);
 }
 
 .promo-icon {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: var(--radius);
   background: rgb(255 255 255 / 0.16);
 }
 
 .promo-cta {
   margin-top: auto;
-  padding: 0.7rem;
+  padding: 0.5rem;
   border-radius: var(--radius-sm);
   background: #fff;
   color: var(--ink);
-  font-size: var(--step--1);
-  font-weight: 600;
+  font-size: var(--step--2);
+  font-weight: 580;
   text-align: center;
   text-decoration: none;
 }
@@ -420,17 +419,17 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  font-size: var(--step--1);
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+  font-size: var(--step--2);
   color: var(--muted);
 }
 
 .pager button {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.5rem 0.9rem;
+  gap: 0.25rem;
+  padding: 0.35rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--card);
@@ -445,9 +444,9 @@
 }
 
 .attribution {
-  margin: 1.25rem 0 0;
+  margin: 1rem 0 0;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: var(--step--2);
   color: var(--muted);
 }
 

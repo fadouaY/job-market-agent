@@ -2,6 +2,8 @@ import { AlertTriangle, Check, Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import '../skills.css'
+import { formatCount, formatPercent } from '../format'
+import { useI18n } from '../i18n/context'
 import {
   fetchRoadmap,
   fetchSkillRoles,
@@ -14,19 +16,13 @@ import {
 // « Autre data/IA » regroupe des postes variés (chef de projet, consultant…) : pas un métier à viser.
 const HIDDEN_ROLES = new Set(['Autre data/IA'])
 
-const STEP_HINT: Record<number, string> = {
-  1: 'Les fondations, utiles à tous les métiers de la data.',
-  2: 'Les outils qui reviennent le plus dans les annonces de ce métier.',
-  3: 'Des spécialisations, moins citées : à ajouter une fois le cœur acquis.',
-}
-
-const count = new Intl.NumberFormat('fr-FR')
-const percent = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 0 })
 
 // Le métier vit dans l'adresse (?role=...) : une roadmap se partage par un lien.
 const readRole = () => new URLSearchParams(window.location.search).get('role')
 
 export function SkillsPage() {
+  const { t, skill, category } = useI18n()
+  const k = t.skills
   const [roles, setRoles] = useState<RoleSummary[] | null>(null)
   const [role, setRole] = useState<string | null>(readRole)
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null)
@@ -81,23 +77,19 @@ export function SkillsPage() {
     <>
       <header className="topbar">
         <div>
-          <h1>Compétences à apprendre</h1>
-          <p className="subtitle">
-            Choisissez un métier : la roadmap vient des compétences citées dans les vraies
-            annonces.
-          </p>
+          <h1>{k.title}</h1>
+          <p className="subtitle">{k.subtitle}</p>
         </div>
       </header>
 
       {failed && (
         <p className="card notice" role="alert">
-          Impossible de joindre l'API. Lancez-la avec <code>uv run jm api</code>, puis rechargez
-          la page.
+          {t.apiDown}
         </p>
       )}
 
       {roles && (
-        <div className="role-pills" role="group" aria-label="Métier visé">
+        <div className="role-pills" role="group" aria-label={k.roleGroup}>
           {roles.map((r) => (
             <button
               key={r.role_family}
@@ -115,10 +107,11 @@ export function SkillsPage() {
         <>
           <section className="card roadmap-summary" aria-live="polite">
             <p>
-              <strong>{count.format(shown.n_offers_with_skills)}</strong> annonces{' '}
-              {shown.role_family} citent au moins une compétence, sur{' '}
-              {count.format(shown.n_offers)} collectées. Les parts ci-dessous sont calculées sur
-              ces {count.format(shown.n_offers_with_skills)} annonces.
+              {k.summary(
+                <strong>{formatCount(shown.n_offers_with_skills)}</strong>,
+                shown.role_family,
+                formatCount(shown.n_offers),
+              )}
             </p>
             {allSkills.length > 0 && (
               <div className="progress">
@@ -128,22 +121,17 @@ export function SkillsPage() {
                   aria-valuemin={0}
                   aria-valuemax={allSkills.length}
                   aria-valuenow={nKnown}
-                  aria-label="Compétences déjà acquises"
+                  aria-label={k.progressLabel}
                 >
                   <span style={{ width: `${(100 * nKnown) / allSkills.length}%` }} />
                 </div>
-                <p>
-                  {nKnown} sur {allSkills.length} déjà acquises
-                  {nKnown < allSkills.length
-                    ? ` : il en reste ${allSkills.length - nKnown} à apprendre.`
-                    : '. Bravo !'}
-                </p>
+                <p>{k.progress(nKnown, allSkills.length)}</p>
               </div>
             )}
             {shown.is_small_sample && (
               <p className="small-sample">
-                <AlertTriangle size={16} aria-hidden="true" />
-                Moins de 20 annonces avec compétences : ces chiffres sont fragiles.
+                <AlertTriangle size={15} aria-hidden="true" />
+                {k.smallSample}
               </p>
             )}
           </section>
@@ -157,16 +145,13 @@ export function SkillsPage() {
                       {step.level}
                     </span>
                     <div>
-                      <h2 className="card-title">{step.label}</h2>
-                      <p className="card-sub">{STEP_HINT[step.level]}</p>
+                      <h2 className="card-title">{k.steps[step.level] ?? step.label}</h2>
+                      <p className="card-sub">{k.stepHints[step.level]}</p>
                     </div>
                   </div>
 
                   {step.skills.length === 0 ? (
-                    <p className="empty">
-                      Aucune compétence de cette étape n'est citée dans au moins{' '}
-                      {shown.min_offers} annonces de ce métier.
-                    </p>
+                    <p className="empty">{k.emptyStep(shown.min_offers)}</p>
                   ) : (
                     <ul className="skills">
                       {step.skills.map((s) => {
@@ -182,14 +167,17 @@ export function SkillsPage() {
                               <span className="skill-box" aria-hidden="true">
                                 <Check size={13} strokeWidth={3} />
                               </span>
-                              <span className="skill-name">{s.skill}</span>
+                              <span className="skill-name">{skill(s.skill)}</span>
                             </label>
                             <div className="skill-bar" aria-hidden="true">
                               <span style={{ width: `${(100 * s.share) / (max || 1)}%` }} />
                             </div>
                             <p className="skill-figures">
-                              {percent.format(s.share)} · {count.format(s.n_offers)} annonces ·{' '}
-                              {s.category}
+                              {k.figures(
+                                formatPercent(s.share),
+                                formatCount(s.n_offers),
+                                category(s.category),
+                              )}
                             </p>
                           </li>
                         )
@@ -203,28 +191,13 @@ export function SkillsPage() {
 
           <aside className="card limits">
             <h2 className="card-title">
-              <Info size={18} aria-hidden="true" />
-              Comment lire cette roadmap
+              <Info size={16} aria-hidden="true" />
+              {k.limitsTitle}
             </h2>
             <ul>
-              <li>
-                Adzuna ne fournit que les 500 premiers caractères de chaque annonce, souvent la
-                présentation de l'entreprise. On compte ce qui y est cité, pas tout ce qui est
-                demandé.
-              </li>
-              <li>
-                Les compétences sont repérées dans le titre et la description par une liste de
-                mots-clés. Une compétence absente de la liste n'apparaît pas.
-              </li>
-              <li>
-                Une annonce republiée plusieurs fois compte une seule fois. Les compétences
-                citées dans moins de {shown.min_offers} annonces sont masquées.
-              </li>
-              <li>
-                L'ordre des étapes est un choix pédagogique, pas un résultat statistique. Les
-                annonces disent quoi apprendre ; l'ordre dit par où commencer.
-              </li>
-              <li>Adzuna ne couvre pas tout le marché : c'est un échantillon, pas un recensement.</li>
+              {k.limits(shown.min_offers).map((item) => (
+                <li key={item}>{item}</li>
+              ))}
             </ul>
           </aside>
         </>

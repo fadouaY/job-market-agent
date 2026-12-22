@@ -1,11 +1,8 @@
 import type { OffersByRoleMonth } from '../api'
 import { formatCount, isCatchAll } from '../format'
+import { useI18n } from '../i18n/context'
 
-const SEGMENTS = [
-  { key: 'jobs', label: 'Emplois' },
-  { key: 'internships', label: 'Stages' },
-  { key: 'apprenticeships', label: 'Alternances' },
-] as const
+const SEGMENTS = [{ key: 'jobs' }, { key: 'internships' }, { key: 'apprenticeships' }] as const
 
 type Totals = Record<(typeof SEGMENTS)[number]['key'], number> & { role: string; total: number }
 
@@ -14,6 +11,7 @@ type Totals = Record<(typeof SEGMENTS)[number]['key'], number> & { role: string;
  * Les mois sont additionnés : la collecte est encore trop récente pour comparer les mois entre eux.
  */
 export function VolumeBars({ rows }: { rows: OffersByRoleMonth[] }) {
+  const { t, role } = useI18n()
   const byRole = new Map<string, Totals>()
   for (const r of rows) {
     const t = byRole.get(r.role_family) ?? {
@@ -36,11 +34,11 @@ export function VolumeBars({ rows }: { rows: OffersByRoleMonth[] }) {
 
   return (
     <figure className="volumes">
-      <ul className="legend" aria-label="Légende">
+      <ul className="legend" aria-label={t.volumes.legend}>
         {SEGMENTS.map((s) => (
           <li key={s.key}>
             <span className={`swatch seg-${s.key}`} aria-hidden="true" />
-            {s.label}
+            {t.volumes[s.key]}
           </li>
         ))}
       </ul>
@@ -48,7 +46,7 @@ export function VolumeBars({ rows }: { rows: OffersByRoleMonth[] }) {
       <ol className="bars">
         {data.map((d) => (
           <li key={d.role} className="bar-row">
-            <span className="bar-role">{d.role}</span>
+            <span className="bar-role">{role(d.role)}</span>
             <span className="bar-track" aria-hidden="true">
               <span className="bar" style={{ width: `${(d.total / max) * 100}%` }}>
                 {SEGMENTS.map((s) => (
@@ -63,9 +61,11 @@ export function VolumeBars({ rows }: { rows: OffersByRoleMonth[] }) {
             <span className="bar-total">
               {formatCount(d.total)}
               <span className="sr-only">
-                {' '}
-                offres, dont {d.jobs} emplois, {d.internships} stages et {d.apprenticeships}{' '}
-                alternances
+                {t.volumes.detail(
+                  formatCount(d.jobs),
+                  formatCount(d.internships),
+                  formatCount(d.apprenticeships),
+                )}
               </span>
             </span>
           </li>

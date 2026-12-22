@@ -1,5 +1,6 @@
 import type { Contract, OfferFacets, OfferFilters, OfferKind } from '../api'
-import { DATE_LABEL, formatCount, formatEuros, isCatchAll } from '../format'
+import { formatCount, formatEuros, isCatchAll } from '../format'
+import { useI18n } from '../i18n/context'
 
 interface Props {
   facets: OfferFacets
@@ -8,16 +9,8 @@ interface Props {
   onReset: () => void
 }
 
-const KINDS: { value: OfferKind; label: string }[] = [
-  { value: 'job', label: 'Emploi' },
-  { value: 'internship', label: 'Stage' },
-  { value: 'apprenticeship', label: 'Alternance' },
-]
-
-const CONTRACTS: { value: Contract; label: string }[] = [
-  { value: 'permanent', label: 'CDI' },
-  { value: 'contract', label: 'CDD ou mission' },
-]
+const KINDS: OfferKind[] = ['job', 'internship', 'apprenticeship']
+const CONTRACTS: Contract[] = ['permanent', 'contract']
 
 /** Une liste de choix où une seule valeur est active ; recliquer la désactive. */
 function ChoiceList<T extends string>({
@@ -50,6 +43,8 @@ function ChoiceList<T extends string>({
 }
 
 export function OfferFiltersPanel({ facets, filters, onChange, onReset }: Props) {
+  const { t, role } = useI18n()
+  const f = t.filters
   const count = (list: { value: string; count: number }[], v: string) =>
     list.find((c) => c.value === v)?.count
 
@@ -65,33 +60,33 @@ export function OfferFiltersPanel({ facets, filters, onChange, onReset }: Props)
   const peak = Math.max(...hist.map((h) => h.count), 1)
 
   return (
-    <aside className="card filters" aria-label="Filtres">
+    <aside className="card filters" aria-label={f.title}>
       <div className="filters-head">
-        <h2 className="card-title">Filtres</h2>
+        <h2 className="card-title">{f.title}</h2>
         <button type="button" className="link-button" onClick={onReset}>
-          Tout effacer
+          {f.clear}
         </button>
       </div>
 
       <ChoiceList
-        name="Métier"
-        options={roles.map((r) => ({ value: r.value, label: r.value, count: r.count }))}
+        name={f.role}
+        options={roles.map((r) => ({ value: r.value, label: role(r.value), count: r.count }))}
         value={filters.role}
         onSelect={(role) => onChange({ role })}
       />
 
       <ChoiceList
-        name="Type d'offre"
-        options={KINDS.map((k) => ({ ...k, count: count(facets.kinds, k.value) }))}
+        name={f.kind}
+        options={KINDS.map((k) => ({ value: k, label: t.kinds[k], count: count(facets.kinds, k) }))}
         value={filters.kind}
         onSelect={(kind) => onChange({ kind })}
       />
 
       <ChoiceList
-        name="Date de publication"
+        name={f.date}
         options={facets.dates.map((d) => ({
           value: d.value,
-          label: DATE_LABEL[d.value] ?? `${d.value} derniers jours`,
+          label: t.dates[d.value] ?? t.lastDays(d.value),
           count: d.count,
         }))}
         value={filters.days === undefined ? undefined : String(filters.days)}
@@ -99,14 +94,18 @@ export function OfferFiltersPanel({ facets, filters, onChange, onReset }: Props)
       />
 
       <ChoiceList
-        name="Contrat"
-        options={CONTRACTS.map((c) => ({ ...c, count: count(facets.contracts, c.value) }))}
+        name={f.contract}
+        options={CONTRACTS.map((c) => ({
+          value: c,
+          label: t.contracts[c],
+          count: count(facets.contracts, c),
+        }))}
         value={filters.contract}
         onSelect={(contract) => onChange({ contract })}
       />
 
       <fieldset className="filter-group">
-        <legend>Salaire annuel brut</legend>
+        <legend>{f.salary}</legend>
         <div className="histogram" aria-hidden="true">
           {hist.map((h) => (
             <span
@@ -123,7 +122,7 @@ export function OfferFiltersPanel({ facets, filters, onChange, onReset }: Props)
             max={ceil}
             step={5000}
             value={low}
-            aria-label="Salaire minimum"
+            aria-label={f.salaryMin}
             onChange={(e) => {
               const v = Math.min(Number(e.target.value), high - 5000)
               onChange({ salary_min: v <= floor ? undefined : v })
@@ -135,7 +134,7 @@ export function OfferFiltersPanel({ facets, filters, onChange, onReset }: Props)
             max={ceil}
             step={5000}
             value={high}
-            aria-label="Salaire maximum"
+            aria-label={f.salaryMax}
             onChange={(e) => {
               const v = Math.max(Number(e.target.value), low + 5000)
               onChange({ salary_max: v >= ceil ? undefined : v })
@@ -144,9 +143,9 @@ export function OfferFiltersPanel({ facets, filters, onChange, onReset }: Props)
         </div>
         <div className="range-values">
           <span>{formatEuros(low, true)}</span>
-          <span>{high >= ceil ? `${formatEuros(ceil, true)} et plus` : formatEuros(high, true)}</span>
+          <span>{high >= ceil ? f.andMore(formatEuros(ceil, true)) : formatEuros(high, true)}</span>
         </div>
-        <p className="filter-note">Le filtre de salaire écarte les offres qui n'en indiquent pas.</p>
+        <p className="filter-note">{f.note}</p>
       </fieldset>
     </aside>
   )

@@ -1,7 +1,10 @@
-# Job Market Agent
+# Pivot
 
 [![CI](https://github.com/fadouaY/job-market-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/fadouaY/job-market-agent/actions/workflows/ci.yml)
 [![Collecte quotidienne](https://github.com/fadouaY/job-market-agent/actions/workflows/daily.yml/badge.svg)](https://github.com/fadouaY/job-market-agent/actions/workflows/daily.yml)
+
+**Pivot** aide à se reconvertir vers les métiers de l'IA et de la data : salaires, offres et
+compétences à apprendre, d'après le marché réel. Site : https://job-market-agent-vqys.onrender.com
 
 Observatoire du marché de l'emploi **IA & Data** en France : un pipeline de données qui collecte
 les offres d'emploi depuis des API publiques, puis un agent IA capable de répondre à des
