@@ -1,5 +1,8 @@
 # Job Market Agent
 
+[![CI](https://github.com/fadouaY/job-market-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/fadouaY/job-market-agent/actions/workflows/ci.yml)
+[![Collecte quotidienne](https://github.com/fadouaY/job-market-agent/actions/workflows/daily.yml/badge.svg)](https://github.com/fadouaY/job-market-agent/actions/workflows/daily.yml)
+
 Observatoire du marché de l'emploi **IA & Data** en France : un pipeline de données qui collecte
 les offres d'emploi depuis des API publiques, puis un agent IA capable de répondre à des
 questions comme *« Quelles compétences sont les plus demandées pour un AI Engineer ce trimestre ? »*

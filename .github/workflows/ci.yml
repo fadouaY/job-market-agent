@@ -1,0 +1,67 @@
+# Intégration continue : à chaque push et pull request, on vérifie que rien n'est cassé.
+#
+# Aucun secret ici : les tests construisent leurs propres petites bases de test, sans réseau,
+# sans Adzuna ni Hugging Face.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Un nouveau push annule la vérification encore en cours du précédent sur la même branche.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python (ruff, pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Installer les dépendances
+        run: uv sync --locked
+
+      - name: Style et erreurs courantes (ruff)
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+
+      - name: Tests (pytest)
+        run: uv run pytest -q
+
+  web:
+    name: Front (oxlint, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Style et erreurs courantes (oxlint)
+        run: npm run lint
+
+      - name: Compilation TypeScript et build (vite)
+        run: npm run build
