@@ -1,0 +1,33 @@
+# Garde le site éveillé pendant la journée.
+#
+# Sur le plan gratuit de Render, le site s'endort après 15 minutes sans visite ; le visiteur
+# suivant voit alors l'écran « Service waking up » pendant environ une minute. Une visite
+# toutes les 10 minutes l'empêche de s'endormir.
+#
+# Seulement de 6 h à minuit (heure de Paris) : environ 550 heures par mois, sous les
+# 750 heures gratuites de Render. La nuit, le site peut dormir.
+name: Site éveillé
+
+on:
+  schedule:
+    # Heures en UTC : 5 h à 22 h 50 UTC, soit 6 h à 23 h 50 à Paris en hiver.
+    - cron: '*/10 5-22 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Visiter le site
+        run: |
+          # Un réveil peut prendre une minute : on attend jusqu'à 2 minutes.
+          if curl -fsS --max-time 120 --retry 2 --retry-delay 10 -o /dev/null \
+               https://job-market-agent-vqys.onrender.com/api/health; then
+            echo "Site éveillé."
+          else
+            # Un oubli ponctuel n'est pas grave : un avertissement suffit, sans échec ni e-mail.
+            echo "::warning::Le site n'a pas répondu à cette visite."
+          fi
